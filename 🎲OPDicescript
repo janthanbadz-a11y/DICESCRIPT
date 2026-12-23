@@ -1,1 +1,2653 @@
-loadstring(game:HttpGet("https://raw.githubusercontent.com/winzyylua/sabrng/refs/heads/main/diceprdct.lua"))()
+-- Script Path: game:GetService("Players")[""].PlayerScripts.ColorDiceClient
+-- Took 0.1s to decompile.
+
+local v_u_1 = game:GetService("Players")
+local v_u_2 = game:GetService("ReplicatedStorage")
+local v_u_3 = game:GetService("TweenService")
+local v_u_4 = game:GetService("RunService")
+local v_u_5 = game:GetService("Workspace")
+local v_u_6 = v_u_1.LocalPlayer
+local v_u_7 = v_u_6:WaitForChild("PlayerGui")
+local v8 = require(v_u_2:WaitForChild("Packages"):WaitForChild("Net"))
+local v_u_9 = require(v_u_2:WaitForChild("RollConfig"))
+local v_u_10 = v_u_2:WaitForChild("UI")
+local v_u_11 = "Interface"
+local v12, v13 = pcall(function()
+    -- upvalues: (copy) v_u_10, (copy) v_u_11
+    return require(v_u_10:WaitForChild(v_u_11, 10))
+end)
+local v14 = v12 and v13 and v13 or nil
+local v_u_15 = "MutationLook"
+local v16, v17 = pcall(function()
+    -- upvalues: (copy) v_u_10, (copy) v_u_15
+    return require(v_u_10:WaitForChild(v_u_15, 10))
+end)
+local v_u_18 = v16 and v17 and v17 or nil
+local v_u_19 = "TraitIcons"
+local v20, v21 = pcall(function()
+    -- upvalues: (copy) v_u_10, (copy) v_u_19
+    return require(v_u_10:WaitForChild(v_u_19, 10))
+end)
+local v_u_22 = v20 and v21 and v21 or nil
+local v_u_23 = "RarityGradients"
+local v24, v25 = pcall(function()
+    -- upvalues: (copy) v_u_10, (copy) v_u_23
+    return require(v_u_10:WaitForChild(v_u_23, 10))
+end)
+local v_u_26 = v24 and v25 and v25 or nil
+local v_u_27 = "AnimatedButton"
+local v28, v29 = pcall(function()
+    -- upvalues: (copy) v_u_10, (copy) v_u_27
+    return require(v_u_10:WaitForChild(v_u_27, 10))
+end)
+local v_u_30 = v28 and v29 and v29 or nil
+local v_u_31 = "Notify"
+local v32, v33 = pcall(function()
+    -- upvalues: (copy) v_u_2, (copy) v_u_31
+    return require(v_u_2:WaitForChild(v_u_31, 10))
+end)
+local v_u_34 = v32 and v33 and v33 or nil
+local v_u_35 = v8:RemoteFunction("ColorDice/Invite")
+local v_u_36 = v8:RemoteFunction("ColorDice/Respond")
+local v_u_37 = v8:RemoteFunction("ColorDice/Offer")
+local v_u_38 = v8:RemoteFunction("ColorDice/Ready")
+local v_u_39 = v8:RemoteFunction("ColorDice/Cancel")
+local v_u_40 = v8:RemoteFunction("ColorDice/Pick")
+local v_u_41 = v8:RemoteFunction("ColorDice/Bot")
+local v_u_42 = v8:RemoteFunction("ColorDice/InviteGlobal")
+local v43 = v8:RemoteEvent("ColorDice/State")
+local v44 = v8:RemoteEvent("ColorDice/Invited")
+local v_u_45 = Color3.fromRGB(110, 255, 90)
+local v_u_46 = Color3.fromRGB(255, 70, 70)
+local v_u_47 = {
+    ["Yellow"] = Color3.fromRGB(255, 215, 0),
+    ["Red"] = Color3.fromRGB(230, 50, 50),
+    ["Blue"] = Color3.fromRGB(50, 120, 230),
+    ["Purple"] = Color3.fromRGB(160, 80, 200),
+    ["Orange"] = Color3.fromRGB(255, 140, 30),
+    ["Green"] = Color3.fromRGB(60, 200, 80)
+}
+local v48 = {
+    "Yellow",
+    "Red",
+    "Blue",
+    "Purple",
+    "Orange",
+    "Green"
+}
+local function v_u_54(p49, ...) -- name: call
+    local v50 = p49.InvokeServer
+    local v51, v52, v53 = pcall(v50, p49, ...)
+    if v51 then
+        return v52, v53
+    else
+        return false, "Try again!"
+    end
+end
+local function v_u_70(p55, p56, p57) -- name: fillViewport
+    -- upvalues: (copy) v_u_9, (copy) v_u_18
+    if p55 then
+        p55:ClearAllChildren()
+        local v58, _, v59 = v_u_9.GetAnimal(p56)
+        if v58 then
+            p55.Ambient = Color3.new(1, 1, 1)
+            p55.LightColor = Color3.new(1, 1, 1)
+            p55.LightDirection = Vector3.new(-0.5, -1, -0.8)
+            local v60 = Instance.new("WorldModel")
+            v60.Parent = p55
+            local v61 = v58:Clone()
+            for _, v62 in ipairs(v61:GetDescendants()) do
+                if not v62:IsA("BaseScript") then
+                    continue
+                end
+                v62:Destroy()
+            end
+            v61:PivotTo(CFrame.new())
+            v61.Parent = v60
+            if p57 and v_u_18 then
+                local v63 = v_u_18.Apply
+                pcall(v63, v61, p56, p57)
+            end
+            local v64 = Instance.new("Camera")
+            v64.FieldOfView = 50
+            v64.Parent = p55
+            p55.CurrentCamera = v64
+            local v65 = v_u_9.FitCam
+            pcall(v65, v64, v61, 0.75, 0.7)
+            if v59 then
+                v59 = v59:FindFirstChild("Idle")
+            end
+            local v66 = v61:FindFirstChildWhichIsA("Animator", true)
+            if v59 and v66 then
+                local v67 = v66.LoadAnimation
+                local v68, v69 = pcall(v67, v66, v59)
+                if v68 and v69 then
+                    v69.Looped = true
+                    v69:Play(0)
+                end
+            end
+        end
+    else
+        return
+    end
+end
+local v_u_71 = v_u_7:WaitForChild("ColorDicePlayers"):WaitForChild("ColorDicePlayers")
+local v_u_72
+if v14 then
+    v_u_72 = v14.new("ColorDicePlayers", v_u_71) or nil
+else
+    v_u_72 = nil
+end
+local v73 = v_u_71:WaitForChild("Sections"):WaitForChild("Players")
+local v_u_74 = v73:WaitForChild("List")
+local v_u_75 = v_u_74:WaitForChild("Frame"):Clone()
+v_u_74.Frame:Destroy()
+local v_u_76 = v73:FindFirstChild("SearchFrame")
+if v_u_76 then
+    v_u_76 = v73.SearchFrame:FindFirstChild("SearchBox")
+end
+local v_u_77 = {}
+local v_u_78 = "Players"
+local v_u_79 = Color3.fromRGB(81, 158, 86)
+local v_u_80 = Color3.fromRGB(115, 152, 172)
+local function v_u_88(p81) -- name: setDiceTab
+    -- upvalues: (ref) v_u_78, (copy) v_u_71, (copy) v_u_79, (copy) v_u_80
+    v_u_78 = p81
+    local v82 = v_u_71:FindFirstChild("Sections")
+    if v82 then
+        for _, v83 in ipairs(v82:GetChildren()) do
+            if not v83:IsA("GuiObject") then
+                continue
+            end
+            v83.Visible = v83.Name == p81
+        end
+    end
+    local v84 = v_u_71:FindFirstChild("Btns")
+    if v84 then
+        for v85, v86 in pairs({
+            ["All"] = "Players",
+            ["History"] = "History"
+        }) do
+            local v87 = v84:FindFirstChild(v85)
+            if not v87 then
+                continue
+            end
+            v87.BackgroundColor3 = v86 == p81 and v_u_79 or v_u_80
+        end
+    end
+end
+local function v_u_181() -- name: fillPlayers
+    -- upvalues: (copy) v_u_71, (ref) v_u_78, (copy) v_u_77, (copy) v_u_76, (copy) v_u_4, (copy) v_u_6, (copy) v_u_75, (copy) v_u_1, (copy) v_u_30, (copy) v_u_54, (copy) v_u_41, (copy) v_u_46, (copy) v_u_34, (copy) v_u_45, (copy) v_u_74, (copy) v_u_35, (copy) v_u_42
+    local v89 = v_u_71:FindFirstChild("Sections")
+    if v89 then
+        v89 = v89:FindFirstChild("Players")
+    end
+    if v89 then
+        v89.Visible = v_u_78 == "Players"
+    end
+    for _, v90 in ipairs(v_u_77) do
+        v90:Destroy()
+    end
+    local v91 = v_u_77
+    table.clear(v91)
+    local v92 = v_u_76 and v_u_76.Text:lower() or ""
+    local v93 = 0
+    local v94 = v_u_4:IsStudio() or v_u_6:GetAttribute("IsAdmin") == true
+    if v94 then
+        local v95 = v_u_75:Clone()
+        v95.Name = "DiceBot"
+        v95.LayoutOrder = 0
+        local v96 = v95:FindFirstChild("Fill") or v95
+        local v97 = v96:FindFirstChild("Username", true)
+        if v97 then
+            v97.Text = "Dice Bot (TEST)"
+        end
+        local v98 = v96:FindFirstChild("Status2", true)
+        if v98 then
+            v98.Text = "Owners only - nothing is traded"
+        end
+        local v_u_99 = v96:FindFirstChild("PlayerImage", true)
+        if v_u_99 then
+            v_u_99 = v_u_99:FindFirstChild("Headshot") or v_u_99
+        end
+        if v_u_99 then
+            local v_u_100 = 1
+            task.spawn(function()
+                -- upvalues: (ref) v_u_1, (copy) v_u_100, (copy) v_u_99
+                local v101 = v_u_1.GetUserThumbnailAsync
+                local v102 = v_u_1
+                local v103 = v_u_100
+                local v104 = Enum.ThumbnailType.HeadShot
+                local v105 = Enum.ThumbnailSize.Size100x100
+                local v106, v107 = pcall(v101, v102, v103, v104, v105)
+                if v106 and v_u_99.Parent then
+                    v_u_99.Image = v107
+                end
+            end)
+        end
+        local v_u_108 = v96:FindFirstChild("Send", true)
+        if v_u_108 then
+            local v109 = v_u_108:FindFirstChild("Txt")
+            if v109 then
+                v109.Text = "PLAY"
+            end
+            if v_u_30 and v_u_108 then
+                local function v110()
+                    -- upvalues: (ref) v_u_30, (copy) v_u_108
+                    v_u_30.new(v_u_108):Animate()
+                end
+                pcall(v110)
+            end
+            local v_u_111 = false
+            v_u_108.Activated:Connect(function()
+                -- upvalues: (ref) v_u_111, (ref) v_u_54, (ref) v_u_41, (ref) v_u_46, (ref) v_u_34, (ref) v_u_45
+                if not v_u_111 then
+                    v_u_111 = true
+                    local v112, v113 = v_u_54(v_u_41)
+                    if not v112 then
+                        local v114 = v113 or "Try again!"
+                        local v115 = v_u_46
+                        if v_u_34 then
+                            local v116 = v_u_34
+                            local v117 = v115 or v_u_45
+                            pcall(v116, v114, v117, "Error")
+                        end
+                    end
+                    task.delay(2, function()
+                        -- upvalues: (ref) v_u_111
+                        v_u_111 = false
+                    end)
+                end
+            end)
+        end
+        v95.Parent = v_u_74
+        local v118 = v_u_77
+        table.insert(v118, v95)
+    end
+    for _, v_u_119 in ipairs(v_u_1:GetPlayers()) do
+        if v_u_119 == v_u_6 or v92 ~= "" and not (v_u_119.DisplayName:lower():find(v92, 1, true) or v_u_119.Name:lower():find(v92, 1, true)) then
+            continue
+        end
+        v93 = v93 + 1
+        local v120 = v_u_75:Clone()
+        local v121 = v_u_119.UserId
+        v120.Name = tostring(v121)
+        v120.LayoutOrder = v93
+        local v122 = v120:FindFirstChild("Fill") or v120
+        local v123 = v122:FindFirstChild("Username", true)
+        if v123 then
+            v123.Text = v_u_119.DisplayName
+        end
+        local v124 = v122:FindFirstChild("Status2", true)
+        if v124 then
+            v124.Text = "@" .. v_u_119.Name
+        end
+        local v_u_125 = v122:FindFirstChild("PlayerImage", true)
+        if v_u_125 then
+            v_u_125 = v_u_125:FindFirstChild("Headshot") or v_u_125
+        end
+        local v_u_126 = v_u_119.UserId
+        if v_u_125 then
+            task.spawn(function()
+                -- upvalues: (ref) v_u_1, (copy) v_u_126, (copy) v_u_125
+                local v127 = v_u_1.GetUserThumbnailAsync
+                local v128 = v_u_1
+                local v129 = v_u_126
+                local v130 = Enum.ThumbnailType.HeadShot
+                local v131 = Enum.ThumbnailSize.Size100x100
+                local v132, v133 = pcall(v127, v128, v129, v130, v131)
+                if v132 and v_u_125.Parent then
+                    v_u_125.Image = v133
+                end
+            end)
+        end
+        local v_u_134 = v122:FindFirstChild("Send", true)
+        if v_u_134 then
+            local v_u_135 = v_u_134:FindFirstChild("Txt")
+            if v_u_135 then
+                v_u_135.Text = "DUEL"
+            end
+            if v_u_30 and v_u_134 then
+                local function v136()
+                    -- upvalues: (ref) v_u_30, (copy) v_u_134
+                    v_u_30.new(v_u_134):Animate()
+                end
+                pcall(v136)
+            end
+            local v_u_137 = false
+            v_u_134.Activated:Connect(function()
+                -- upvalues: (ref) v_u_137, (ref) v_u_54, (ref) v_u_35, (copy) v_u_119, (ref) v_u_45, (ref) v_u_34, (copy) v_u_135, (ref) v_u_46
+                if not v_u_137 then
+                    v_u_137 = true
+                    local v138, v139 = v_u_54(v_u_35, v_u_119.UserId)
+                    if v138 then
+                        local v140 = "Duel sent to " .. v_u_119.DisplayName .. "!"
+                        local v141 = v_u_45
+                        if v_u_34 then
+                            local v142 = v_u_34
+                            local v143 = v141 or v_u_45
+                            pcall(v142, v140, v143, nil)
+                        end
+                        if v_u_135 then
+                            v_u_135.Text = "SENT!"
+                        end
+                    else
+                        local v144 = v139 or "Try again!"
+                        local v145 = v_u_46
+                        if v_u_34 then
+                            local v146 = v_u_34
+                            local v147 = v145 or v_u_45
+                            pcall(v146, v144, v147, "Error")
+                        end
+                    end
+                    task.delay(3, function()
+                        -- upvalues: (ref) v_u_137, (ref) v_u_135
+                        v_u_137 = false
+                        if v_u_135 and v_u_135.Parent then
+                            v_u_135.Text = "DUEL"
+                        end
+                    end)
+                end
+            end)
+        end
+        v120.Parent = v_u_74
+        local v148 = v_u_77
+        table.insert(v148, v120)
+    end
+    local v_u_149 = v92:gsub("^@", ""):gsub("%s", "")
+    if #v_u_149 >= 3 and (#v_u_149 <= 20 and not v_u_1:FindFirstChild(v_u_149, false)) then
+        local v150 = v_u_75:Clone()
+        v150.Name = "Global"
+        v150.LayoutOrder = 9999
+        local v151 = v150:FindFirstChild("Fill") or v150
+        local v152 = v151:FindFirstChild("Username", true)
+        if v152 then
+            v152.Text = "@" .. v_u_149
+        end
+        local v153 = v151:FindFirstChild("Status2", true)
+        if v153 then
+            v153.Text = "GLOBAL - other server"
+        end
+        local v_u_154 = v151:FindFirstChild("PlayerImage", true)
+        if v_u_154 then
+            v_u_154 = v_u_154:FindFirstChild("Headshot") or v_u_154
+        end
+        if v_u_154 then
+            local v_u_155 = 1
+            task.spawn(function()
+                -- upvalues: (ref) v_u_1, (copy) v_u_155, (copy) v_u_154
+                local v156 = v_u_1.GetUserThumbnailAsync
+                local v157 = v_u_1
+                local v158 = v_u_155
+                local v159 = Enum.ThumbnailType.HeadShot
+                local v160 = Enum.ThumbnailSize.Size100x100
+                local v161, v162 = pcall(v156, v157, v158, v159, v160)
+                if v161 and v_u_154.Parent then
+                    v_u_154.Image = v162
+                end
+            end)
+        end
+        local v_u_163 = v151:FindFirstChild("Send", true)
+        if v_u_163 then
+            local v_u_164 = v_u_163:FindFirstChild("Txt")
+            if v_u_164 then
+                v_u_164.Text = "DUEL"
+            end
+            if v_u_30 and v_u_163 then
+                local function v165()
+                    -- upvalues: (ref) v_u_30, (copy) v_u_163
+                    v_u_30.new(v_u_163):Animate()
+                end
+                pcall(v165)
+            end
+            local v_u_166 = false
+            v_u_163.Activated:Connect(function()
+                -- upvalues: (ref) v_u_166, (ref) v_u_54, (ref) v_u_42, (copy) v_u_149, (ref) v_u_45, (ref) v_u_34, (copy) v_u_164, (ref) v_u_46
+                if not v_u_166 then
+                    v_u_166 = true
+                    local v167, v168 = v_u_54(v_u_42, v_u_149)
+                    if v167 then
+                        local v169 = v168 or "Invite sent!"
+                        local v170 = v_u_45
+                        if v_u_34 then
+                            local v171 = v_u_34
+                            local v172 = v170 or v_u_45
+                            pcall(v171, v169, v172, nil)
+                        end
+                        if v_u_164 then
+                            v_u_164.Text = "SENT!"
+                        end
+                    else
+                        local v173 = v168 or "Try again!"
+                        local v174 = v_u_46
+                        if v_u_34 then
+                            local v175 = v_u_34
+                            local v176 = v174 or v_u_45
+                            pcall(v175, v173, v176, "Error")
+                        end
+                    end
+                    task.delay(3, function()
+                        -- upvalues: (ref) v_u_166, (ref) v_u_164
+                        v_u_166 = false
+                        if v_u_164 and v_u_164.Parent then
+                            v_u_164.Text = "DUEL"
+                        end
+                    end)
+                end
+            end)
+        end
+        v150.Parent = v_u_74
+        local v177 = v_u_77
+        table.insert(v177, v150)
+        v93 = v93 + 1
+    end
+    if v93 == 0 and (not v94 and v92 == "") then
+        local v178 = v_u_46
+        if v_u_34 then
+            local v179 = v_u_34
+            local v180 = v178 or v_u_45
+            pcall(v179, "Nobody else is in this server! Type a username to duel someone in another server.", v180, "Error")
+        end
+    end
+end
+local v182 = v_u_71:FindFirstChild("Btns")
+for v183, v_u_184 in pairs({
+    ["All"] = "Players",
+    ["History"] = "History"
+}) do
+    local v_u_185
+    if v182 then
+        v_u_185 = v182:FindFirstChild(v183)
+    else
+        v_u_185 = v182
+    end
+    if not v_u_185 then
+        continue
+    end
+    if v_u_30 and v_u_185 then
+        pcall(function()
+            -- upvalues: (copy) v_u_30, (copy) v_u_185
+            v_u_30.new(v_u_185):Animate()
+        end)
+    end
+    v_u_185.Activated:Connect(function()
+        -- upvalues: (copy) v_u_88, (copy) v_u_184, (copy) v_u_181
+        v_u_88(v_u_184)
+        if v_u_184 == "Players" then
+            v_u_181()
+        end
+    end)
+end
+v_u_88("Players")
+if v_u_76 then
+    v_u_76:GetPropertyChangedSignal("Text"):Connect(function()
+        -- upvalues: (copy) v_u_71, (copy) v_u_181
+        if v_u_71.Visible then
+            v_u_181()
+        end
+    end)
+end
+local v_u_186 = v_u_71:FindFirstChild("Header")
+if v_u_186 then
+    v_u_186 = v_u_71.Header:FindFirstChild("Close")
+end
+if v_u_186 then
+    if v_u_30 and v_u_186 then
+        pcall(function()
+            -- upvalues: (copy) v_u_30, (copy) v_u_186
+            v_u_30.new(v_u_186):Animate()
+        end)
+    end
+    v_u_186.Activated:Connect(function()
+        -- upvalues: (copy) v_u_72, (copy) v_u_71
+        local v187 = v_u_72
+        local v188 = v_u_71
+        if v187 then
+            if v187:IsOpened() then
+                v187:Close()
+                return
+            end
+        else
+            v188.Visible = false
+        end
+    end)
+end
+local v_u_189 = Color3.fromRGB(58, 22, 92)
+local v_u_190 = Color3.fromRGB(190, 110, 255)
+local v_u_191 = Color3.fromRGB(235, 200, 255)
+local v_u_192 = {}
+local v_u_193 = nil
+local function v_u_196(p194) -- name: showPrompt
+    -- upvalues: (copy) v_u_7, (ref) v_u_193
+    local v195 = v_u_7:FindFirstChild("DuelsMachinePrompt")
+    if v195 then
+        v195 = v195:FindFirstChild("PushPrompt")
+    end
+    if v195 then
+        v195:Fire(p194)
+    else
+        if not v_u_193 then
+            v_u_193 = Instance.new("ScreenGui")
+            v_u_193.Name = "ColorDiceInvite"
+            v_u_193.ResetOnSpawn = false
+            v_u_193.DisplayOrder = -1
+            v_u_193.Parent = v_u_7
+        end
+        p194.AnchorPoint = Vector2.new(1, 1)
+        p194.Position = UDim2.fromScale(0.994, 0.84)
+        p194.Parent = v_u_193
+    end
+end
+v44.OnClientEvent:Connect(function(p_u_197)
+    -- upvalues: (copy) v_u_7, (copy) v_u_192, (copy) v_u_189, (copy) v_u_190, (copy) v_u_191, (copy) v_u_54, (copy) v_u_36, (copy) v_u_46, (copy) v_u_34, (copy) v_u_45, (copy) v_u_30, (copy) v_u_2, (copy) v_u_196
+    if type(p_u_197) == "table" then
+        local v198 = p_u_197.From
+        if type(v198) == "number" then
+            local v199 = v_u_7:FindFirstChild("TradePrompts") or v_u_7:WaitForChild("TradePrompts", 10)
+            if v199 then
+                v199 = v199:FindFirstChild("Prompt")
+            end
+            if v199 then
+                local v200 = v_u_192[p_u_197.From]
+                if v200 and v200.Parent then
+                    if v200.Parent.Name == "ColorDiceInvite" then
+                        v200:Destroy()
+                    else
+                        v200:SetAttribute("Dismiss", true)
+                    end
+                end
+                local v_u_201 = v199:Clone()
+                v_u_201.Name = "DiceInvite_" .. p_u_197.From
+                v_u_201.Visible = true
+                v_u_201.BackgroundColor3 = v_u_189
+                local v202 = v_u_201.BackgroundTransparency
+                v_u_201.BackgroundTransparency = math.min(v202, 0.1)
+                local v203 = v_u_201:FindFirstChildOfClass("UIStroke")
+                if v203 then
+                    v203.Color = v_u_190
+                    local v204 = v203.Thickness
+                    v203.Thickness = math.max(v204, 2.5)
+                end
+                local v205 = Instance.new("UIGradient")
+                v205.Rotation = 90
+                v205.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(170, 150, 190))
+                v205.Parent = v_u_201
+                if v_u_201:FindFirstChild("Label") then
+                    v_u_201.Label.Text = "\240\159\142\178 Color Dice Request"
+                    v_u_201.Label.TextColor3 = v_u_191
+                end
+                if v_u_201:FindFirstChild("Username") then
+                    local v206 = v_u_201.Username
+                    local v207 = p_u_197.Name or "?"
+                    v206.Text = tostring(v207) .. " wants a Color Dice duel!"
+                end
+                if v_u_201:FindFirstChild("Yes") and v_u_201.Yes:FindFirstChild("Txt") then
+                    v_u_201.Yes.Txt.Text = "Duel!"
+                end
+                v_u_192[p_u_197.From] = v_u_201
+                local v_u_208 = false
+                if v_u_201:FindFirstChild("Yes") then
+                    local v_u_209 = v_u_201.Yes
+                    if v_u_30 and v_u_209 then
+                        local function v210()
+                            -- upvalues: (ref) v_u_30, (copy) v_u_209
+                            v_u_30.new(v_u_209):Animate()
+                        end
+                        pcall(v210)
+                    end
+                    v_u_201.Yes.Activated:Connect(function()
+                        -- upvalues: (ref) v_u_208, (ref) v_u_192, (copy) p_u_197, (copy) v_u_201, (ref) v_u_54, (ref) v_u_36, (ref) v_u_46, (ref) v_u_34, (ref) v_u_45
+                        if not v_u_208 then
+                            v_u_208 = true
+                            if v_u_192[p_u_197.From] == v_u_201 then
+                                v_u_192[p_u_197.From] = nil
+                            end
+                            local v211 = v_u_201
+                            if v211 and v211.Parent then
+                                if v211.Parent.Name == "ColorDiceInvite" then
+                                    v211:Destroy()
+                                else
+                                    v211:SetAttribute("Dismiss", true)
+                                end
+                            end
+                            local v212, v213 = v_u_54(v_u_36, p_u_197.From, true)
+                            if not v212 then
+                                local v214 = v213 or "Try again!"
+                                local v215 = v_u_46
+                                if v_u_34 then
+                                    local v216 = v_u_34
+                                    local v217 = v215 or v_u_45
+                                    pcall(v216, v214, v217, "Error")
+                                end
+                            end
+                        end
+                    end)
+                end
+                if v_u_201:FindFirstChild("No") then
+                    local v_u_218 = v_u_201.No
+                    if v_u_30 and v_u_218 then
+                        local function v219()
+                            -- upvalues: (ref) v_u_30, (copy) v_u_218
+                            v_u_30.new(v_u_218):Animate()
+                        end
+                        pcall(v219)
+                    end
+                    v_u_201.No.Activated:Connect(function()
+                        -- upvalues: (ref) v_u_208, (ref) v_u_192, (copy) p_u_197, (copy) v_u_201, (ref) v_u_54, (ref) v_u_36
+                        if not v_u_208 then
+                            v_u_208 = true
+                            if v_u_192[p_u_197.From] == v_u_201 then
+                                v_u_192[p_u_197.From] = nil
+                            end
+                            local v220 = v_u_201
+                            if v220 and v220.Parent then
+                                if v220.Parent.Name == "ColorDiceInvite" then
+                                    v220:Destroy()
+                                else
+                                    v220:SetAttribute("Dismiss", true)
+                                end
+                            end
+                            local _, _ = v_u_54(v_u_36, p_u_197.From, false)
+                        end
+                    end)
+                end
+                local v221 = v_u_2:FindFirstChild("RollSounds")
+                if v221 then
+                    v221 = v_u_2.RollSounds:FindFirstChild("Blop")
+                end
+                if v221 then
+                    game:GetService("SoundService"):PlayLocalSound(v221)
+                end
+                v_u_196(v_u_201)
+                local v222 = task.delay
+                local v223 = p_u_197.Ttl
+                v222(tonumber(v223) or 30, function()
+                    -- upvalues: (ref) v_u_208, (ref) v_u_192, (copy) p_u_197, (copy) v_u_201
+                    if not v_u_208 then
+                        v_u_208 = true
+                        if v_u_192[p_u_197.From] == v_u_201 then
+                            v_u_192[p_u_197.From] = nil
+                        end
+                        local v224 = v_u_201
+                        if v224 and v224.Parent then
+                            if v224.Parent.Name == "ColorDiceInvite" then
+                                v224:Destroy()
+                                return
+                            end
+                            v224:SetAttribute("Dismiss", true)
+                        end
+                    end
+                end)
+            end
+        end
+    end
+end)
+local v_u_225 = v_u_7:WaitForChild("ColorDiceDuel"):WaitForChild("ColorDiceDuel")
+local v_u_226
+if v14 then
+    v_u_226 = v14.new("ColorDiceDuel", v_u_225) or nil
+else
+    v_u_226 = nil
+end
+local v_u_227 = v_u_225:WaitForChild("Your")
+local v_u_228 = v_u_225:WaitForChild("Other")
+local v_u_229 = v_u_227.ScrollingFrame.Template:Clone()
+v_u_229.Visible = false
+v_u_227.ScrollingFrame.Template:Destroy()
+v_u_228.ScrollingFrame.Template:Destroy()
+for _, v230 in ipairs({ v_u_227.ScrollingFrame, v_u_228.ScrollingFrame }) do
+    v230.ScrollingEnabled = false
+    v230.CanvasSize = UDim2.new()
+    local v231 = v230:FindFirstChildOfClass("UIGridLayout")
+    if not v231 then
+        continue
+    end
+    v231.CellSize = UDim2.fromScale(0.5, 0.95)
+    v231.HorizontalAlignment = Enum.HorizontalAlignment.Center
+    v231.VerticalAlignment = Enum.VerticalAlignment.Center
+end
+local v_u_232 = v_u_228:WaitForChild("ReadyButton")
+local v_u_233 = v_u_228:WaitForChild("Cancel")
+if v_u_30 and v_u_232 then
+    pcall(function()
+        -- upvalues: (copy) v_u_30, (copy) v_u_232
+        v_u_30.new(v_u_232):Animate()
+    end)
+end
+if v_u_30 and v_u_233 then
+    pcall(function()
+        -- upvalues: (copy) v_u_30, (copy) v_u_233
+        v_u_30.new(v_u_233):Animate()
+    end)
+end
+local v_u_234 = v_u_225:FindFirstChild("Header")
+if v_u_234 then
+    v_u_234 = v_u_225.Header:FindFirstChild("Close")
+end
+local v_u_235 = nil
+local v_u_236 = "A"
+local v_u_237 = "B"
+local v_u_238 = nil
+local v_u_239 = nil
+local function v_u_255(p240, p241, p242, p243) -- name: setCard
+    -- upvalues: (copy) v_u_229, (copy) v_u_9, (copy) v_u_22, (copy) v_u_70
+    if p241 then
+        p241:Destroy()
+    end
+    local v244 = v_u_229:Clone()
+    v244.Visible = true
+    v244.Parent = p240
+    local v245 = v244:FindFirstChild("Spacer") or v244
+    local v246 = v245:FindFirstChild("Title")
+    local v247 = v245:FindFirstChild("Cash")
+    local v248 = v245:FindFirstChild("ViewportFrame")
+    local v249 = v245:FindFirstChild("1OF1Banner")
+    if v249 then
+        v249.Visible = false
+    end
+    if not p242 then
+        if v246 then
+            v246.RichText = false
+            v246.Text = p243
+        end
+        if v247 then
+            v247.Text = ""
+        end
+        if v248 then
+            v248:ClearAllChildren()
+        end
+        return v244
+    end
+    if v246 then
+        v246.RichText = true
+        local v250 = p242.Name
+        local v251 = p242.Mutation
+        if v_u_9.MutationRichName then
+            v250 = v_u_9.MutationRichName(v250, v251) or v250
+        end
+        v246.Text = v250
+    end
+    if v247 then
+        v247.Text = v_u_9.FormatMoney(v_u_9.GetItemIncome(p242.Name, p242.Mutation, p242.Traits)) .. "/s"
+    end
+    if v_u_22 then
+        local v252 = v_u_22.Fill
+        local v253 = v245:FindFirstChild("Traits")
+        local v254 = p242.Traits
+        pcall(v252, v253, v254, 3)
+    end
+    task.spawn(v_u_70, v248, p242.Name, p242.Mutation)
+    return v244
+end
+local v_u_256 = nil
+local v_u_257 = {}
+local function v_u_274() -- name: buildPicker
+    -- upvalues: (ref) v_u_256, (copy) v_u_7, (copy) v_u_30
+    if v_u_256 and v_u_256.Gui.Parent then
+        return v_u_256
+    end
+    local v258 = game:GetService("StarterGui"):FindFirstChild("Inventory")
+    local v259
+    if v258 then
+        v259 = v258:FindFirstChild("Inventory")
+    else
+        v259 = v258
+    end
+    if not v259 then
+        return nil
+    end
+    local v260 = Instance.new("ScreenGui")
+    v260.Name = "ColorDicePicker"
+    v260.ResetOnSpawn = false
+    v260.IgnoreGuiInset = v258.IgnoreGuiInset
+    v260.ZIndexBehavior = v258.ZIndexBehavior
+    v260.DisplayOrder = 12
+    local v_u_261 = v259:Clone()
+    v_u_261.Name = "Picker"
+    v_u_261.Visible = false
+    for _, v262 in ipairs(v_u_261:GetDescendants()) do
+        if not v262:IsA("LuaSourceContainer") then
+            continue
+        end
+        v262:Destroy()
+    end
+    local v_u_263 = v_u_261:FindFirstChild("Header")
+    local v264
+    if v_u_263 then
+        v264 = v_u_263:FindFirstChild("Txts")
+    else
+        v264 = v_u_263
+    end
+    if v264 and v264:FindFirstChild("Txt1") then
+        v264.Txt1.Text = "PICK A BRAINROT"
+    end
+    for _, v265 in ipairs({
+        "Equipped",
+        "Delete",
+        "EquipBest",
+        "SellAll"
+    }) do
+        local v266
+        if v_u_263 then
+            v266 = v_u_263:FindFirstChild(v265)
+        else
+            v266 = v_u_263
+        end
+        if not v266 then
+            continue
+        end
+        v266.Visible = false
+    end
+    local v267 = v_u_261.Content.Holder.List
+    local v268 = v267.Template
+    for _, v269 in ipairs(v267:GetChildren()) do
+        if not v269:IsA("GuiButton") or v269 == v268 then
+            continue
+        end
+        v269:Destroy()
+    end
+    local v270 = v_u_261:FindFirstChildOfClass("UIScale") or Instance.new("UIScale", v_u_261)
+    local v271 = v_u_7:FindFirstChild("Inventory")
+    if v271 then
+        v271 = v271:FindFirstChild("Inventory")
+    end
+    if v271 then
+        v271 = v271:FindFirstChildOfClass("UIScale")
+    end
+    v_u_261.Parent = v260
+    v260.Parent = v_u_7
+    if v_u_263 then
+        v_u_263 = v_u_263:FindFirstChild("Close")
+    end
+    if v_u_263 then
+        if v_u_30 and v_u_263 then
+            local function v272()
+                -- upvalues: (ref) v_u_30, (copy) v_u_263
+                v_u_30.new(v_u_263):Animate()
+            end
+            pcall(v272)
+        end
+        v_u_263.Activated:Connect(function()
+            -- upvalues: (copy) v_u_261
+            v_u_261.Visible = false
+        end)
+    end
+    local v273 = {
+        ["Gui"] = v260,
+        ["Frame"] = v_u_261,
+        ["List"] = v267,
+        ["Template"] = v268
+    }
+    if v264 then
+        v264 = v264:FindFirstChild("Count")
+    end
+    v273.Count = v264
+    v273.Scale = v270
+    v273.InvScale = v271
+    v_u_256 = v273
+    return v_u_256
+end
+local function v_u_315() -- name: openPicker
+    -- upvalues: (copy) v_u_274, (copy) v_u_6, (copy) v_u_257, (copy) v_u_9, (copy) v_u_46, (copy) v_u_34, (copy) v_u_45, (copy) v_u_26, (copy) v_u_22, (copy) v_u_30, (copy) v_u_70, (ref) v_u_256, (copy) v_u_54, (copy) v_u_37, (copy) v_u_3
+    local v275 = v_u_274()
+    local v276 = v_u_6:FindFirstChild("Inventory")
+    if v275 and v276 then
+        for _, v277 in ipairs(v_u_257) do
+            v277:Destroy()
+        end
+        local v278 = v_u_257
+        table.clear(v278)
+        local v279 = {}
+        for _, v280 in ipairs(v276:GetChildren()) do
+            if not (v280:IsA("StringValue") and v_u_9.GetAnimal(v280.Value)) then
+                continue
+            end
+            local v281 = {
+                ["Item"] = v280,
+                ["Blocked"] = v280:GetAttribute("Limited") == true,
+                ["Pos"] = v_u_9.RarityPos and (v_u_9.RarityPos(v280.Value) or 0) or 0,
+                ["Income"] = v_u_9.GetItemIncome(v280.Value, v280:GetAttribute("Mutation"), v280:GetAttribute("Traits")) or 0
+            }
+            table.insert(v279, v281)
+        end
+        if #v279 == 0 then
+            local v282 = v_u_46
+            if v_u_34 then
+                local v283 = v_u_34
+                local v284 = v282 or v_u_45
+                pcall(v283, "You have no brainrot!", v284, "Error")
+            end
+        else
+            table.sort(v279, function(p285, p286)
+                if p285.Blocked == p286.Blocked then
+                    if p285.Pos == p286.Pos then
+                        if p285.Income == p286.Income then
+                            return p285.Item.Name < p286.Item.Name
+                        else
+                            return p285.Income > p286.Income
+                        end
+                    else
+                        return p285.Pos < p286.Pos
+                    end
+                else
+                    return not p285.Blocked
+                end
+            end)
+            if v275.Count then
+                v275.Count.Text = "The winner takes both brainrots!"
+            end
+            for v287, v_u_288 in ipairs(v279) do
+                local v_u_289 = v_u_288.Item
+                local v290 = v_u_289:GetAttribute("Mutation")
+                local v291 = v_u_289.Value
+                local v292 = v_u_9.GetAnimal(v291)
+                local v293 = v292 and v292:GetAttribute("Rarity") or "Common"
+                local v_u_294 = v275.Template:Clone()
+                v_u_294.Name = v_u_289.Name
+                v_u_294.LayoutOrder = v287
+                v_u_294.Visible = true
+                if v_u_294:FindFirstChild("RarityLabel") then
+                    v_u_294.RarityLabel.Text = v293
+                    if v_u_26 then
+                        local v295 = v_u_26.Apply
+                        local v296 = v_u_294.RarityLabel
+                        local v297 = v_u_9.Rarities[v293]
+                        pcall(v295, v296, v293, v297)
+                    end
+                end
+                if v_u_294:FindFirstChild("IncomeLabel") then
+                    v_u_294.IncomeLabel.Text = v_u_9.FormatMoney(v_u_288.Income) .. "/s"
+                end
+                if v_u_22 then
+                    local v298 = v_u_22.Fill
+                    local v299 = v_u_294:FindFirstChild("Traits")
+                    local v300 = v_u_289:GetAttribute("Traits")
+                    pcall(v298, v299, v300, 3)
+                end
+                if v_u_294:FindFirstChild("NameLabel") then
+                    v_u_294.NameLabel.RichText = true
+                    local v301 = v_u_294.NameLabel
+                    local v302 = v_u_289.Value
+                    if v_u_9.MutationRichName then
+                        v302 = v_u_9.MutationRichName(v302, v290) or v302
+                    end
+                    v301.Text = v302
+                end
+                if v_u_294:FindFirstChild("MutationLabel") then
+                    v_u_294.MutationLabel.Visible = v_u_288.Blocked
+                    if v_u_288.Blocked then
+                        v_u_294.MutationLabel.RichText = true
+                        v_u_294.MutationLabel.Text = "<font color=\"#ff5a5a\">LIMITED - can\'t be used</font>"
+                    end
+                end
+                v_u_294.BackgroundColor3 = v_u_288.Blocked and Color3.fromRGB(70, 20, 20) or Color3.new(0, 0, 0)
+                v_u_294.BackgroundTransparency = v_u_288.Blocked and 0.25 or 0.5
+                v_u_294.Parent = v275.List
+                if v_u_30 and v_u_294 then
+                    local function v303()
+                        -- upvalues: (ref) v_u_30, (copy) v_u_294
+                        v_u_30.new(v_u_294):Animate()
+                    end
+                    pcall(v303)
+                end
+                if v287 <= 60 then
+                    task.spawn(v_u_70, v_u_294:FindFirstChild("ViewportFrame"), v_u_289.Value, v290)
+                end
+                v_u_294.Activated:Connect(function()
+                    -- upvalues: (copy) v_u_288, (ref) v_u_46, (ref) v_u_34, (ref) v_u_45, (ref) v_u_256, (ref) v_u_54, (ref) v_u_37, (copy) v_u_289
+                    if v_u_288.Blocked then
+                        local v304 = v_u_46
+                        if v_u_34 then
+                            local v305 = v_u_34
+                            local v306 = v304 or v_u_45
+                            pcall(v305, "LIMITED brainrots can\'t go in the Color Dice.", v306, "Error")
+                        end
+                    else
+                        if v_u_256 then
+                            v_u_256.Frame.Visible = false
+                        end
+                        local v307, v308 = v_u_54(v_u_37, v_u_289.Name)
+                        if not v307 then
+                            local v309 = v308 or "Try again!"
+                            local v310 = v_u_46
+                            if v_u_34 then
+                                local v311 = v_u_34
+                                local v312 = v310 or v_u_45
+                                pcall(v311, v309, v312, "Error")
+                            end
+                        end
+                    end
+                end)
+                local v313 = v_u_257
+                table.insert(v313, v_u_294)
+            end
+            v275.List.CanvasPosition = Vector2.zero
+            local v314 = v275.InvScale and (v275.InvScale.Scale or 1) or 1
+            v275.Frame.Visible = true
+            v275.Scale.Scale = v314 * 0.7
+            v_u_3:Create(v275.Scale, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+                ["Scale"] = v314
+            }):Play()
+        end
+    else
+        return
+    end
+end
+local v316 = Instance.new("TextButton")
+v316.Name = "PickClick"
+v316.BackgroundTransparency = 1
+v316.Text = ""
+v316.AnchorPoint = v_u_227.ScrollingFrame.AnchorPoint
+v316.Position = v_u_227.ScrollingFrame.Position
+v316.Size = v_u_227.ScrollingFrame.Size
+v316.ZIndex = 50
+v316.Parent = v_u_227
+v316.Activated:Connect(function()
+    -- upvalues: (ref) v_u_235, (copy) v_u_315
+    if v_u_235 and v_u_235.Phase == "Open" then
+        v_u_315()
+    end
+end)
+local v_u_317 = v_u_232.BackgroundColor3
+local function v_u_407() -- name: renderDuel
+    -- upvalues: (ref) v_u_235, (ref) v_u_236, (ref) v_u_237, (copy) v_u_227, (copy) v_u_228, (copy) v_u_1, (ref) v_u_238, (copy) v_u_255, (ref) v_u_239, (copy) v_u_3, (copy) v_u_5, (copy) v_u_232, (copy) v_u_317
+    if not v_u_235 then
+        return
+    end
+    local v318 = v_u_235[v_u_236]
+    local v319 = v_u_235[v_u_237]
+    local v320 = v_u_227:FindFirstChild("Username")
+    if v320 then
+        v320.Text = "Your Brainrot"
+    end
+    local v321 = v_u_228:FindFirstChild("Username")
+    if v321 then
+        local v322 = v319.Name
+        v321.Text = tostring(v322) .. "\'s Brainrot"
+    end
+    local v323 = v_u_227:FindFirstChild("PlayerImage")
+    if v323 and v323:GetAttribute("For") ~= v318.UserId then
+        v323:SetAttribute("For", v318.UserId)
+        local v_u_324 = v323:FindFirstChild("Headshot") or v323
+        local v_u_325 = v318.UserId
+        if v_u_324 then
+            task.spawn(function()
+                -- upvalues: (ref) v_u_1, (copy) v_u_325, (copy) v_u_324
+                local v326 = v_u_1.GetUserThumbnailAsync
+                local v327 = v_u_1
+                local v328 = v_u_325
+                local v329 = Enum.ThumbnailType.HeadShot
+                local v330 = Enum.ThumbnailSize.Size100x100
+                local v331, v332 = pcall(v326, v327, v328, v329, v330)
+                if v331 and v_u_324.Parent then
+                    v_u_324.Image = v332
+                end
+            end)
+        end
+    end
+    local v333 = v_u_228:FindFirstChild("PlayerImage")
+    if v333 and v333:GetAttribute("For") ~= v319.UserId then
+        v333:SetAttribute("For", v319.UserId)
+        local v_u_334 = v333:FindFirstChild("Headshot") or v333
+        local v_u_335 = v319.UserId
+        if v_u_334 then
+            task.spawn(function()
+                -- upvalues: (ref) v_u_1, (copy) v_u_335, (copy) v_u_334
+                local v336 = v_u_1.GetUserThumbnailAsync
+                local v337 = v_u_1
+                local v338 = v_u_335
+                local v339 = Enum.ThumbnailType.HeadShot
+                local v340 = Enum.ThumbnailSize.Size100x100
+                local v341, v342 = pcall(v336, v337, v338, v339, v340)
+                if v341 and v_u_334.Parent then
+                    v_u_334.Image = v342
+                end
+            end)
+        end
+    end
+    local v343, v344, v345, v346, v347, v348, v349, v350, v351, v352, v353, v354, v355, v356, v357, v358, v359, v360, v361, v362, v363, v364, v365, v366, v367, v368, v369, v370, v371, v372, v373, v374, v375, v376, v377, v378, v379, v380, v381, v382
+    if v_u_238 then
+        local v383 = v_u_238:GetAttribute("Key")
+        local v384 = v318.Offer
+        local v385
+        if v384 then
+            local v386 = v384.Id
+            local v387 = v384.Mutation
+            local v388 = tostring(v387)
+            local v389 = v384.Traits
+            v385 = v386 .. "|" .. v388 .. "|" .. tostring(v389) or "none"
+        else
+            v385 = "none"
+        end
+        if v383 == v385 then
+            if not v_u_239 then
+                v343 = v_u_255
+                v344 = v_u_228.ScrollingFrame
+                v345 = v_u_239
+                v346 = v319.Offer
+                v347 = v319.Name
+                v_u_239 = v343(v344, v345, v346, "Waiting for " .. tostring(v347) .. "...")
+                v348 = v_u_239
+                v349 = "Key"
+                v350 = v319.Offer
+                if v350 then
+                    v351 = v350.Id
+                    v352 = v350.Mutation
+                    v353 = tostring(v352)
+                    v354 = v350.Traits
+                    v355 = v351 .. "|" .. v353 .. "|" .. tostring(v354) or "none"
+                else
+                    v355 = "none"
+                end
+                v348:SetAttribute(v349, v355)
+                v356 = v318.Ready
+                if v356 then
+                    v356 = v319.Ready
+                end
+                v357 = {
+                    { v_u_227, v318 },
+                    { v_u_228, v319 }
+                }
+                for v405, v406 in ipairs(v357) do
+                    v358 = v406[1]
+                    v359 = v406[2]
+                    v360 = v358:FindFirstChild("Ready")
+                    if not v360 then
+                        continue
+                    end
+                    v361 = v359.Ready or (v359.Accepted or false)
+                    v362 = v359.Accepted and 2 or (v359.Ready and 1 or 0)
+                    if v361 and v360:GetAttribute("Stage") ~= v362 then
+                        v360:SetAttribute("Stage", v362)
+                        v360.Visible = true
+                        v360.BackgroundTransparency = v359.Accepted and 0.55 or 0.75
+                        v363 = v360:FindFirstChildOfClass("UIScale") or Instance.new("UIScale", v360)
+                        v363.Scale = 1.25
+                        v_u_3:Create(v363, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+                            ["Scale"] = 1
+                        }):Play()
+                    elseif not v361 then
+                        v360:SetAttribute("Stage", 0)
+                        v360.Visible = false
+                    end
+                    v364 = v360:FindFirstChild("Label")
+                    if not v364 then
+                        continue
+                    end
+                    v364.Text = v359.Accepted and "Confirmed!" or "Ready!"
+                end
+                v365 = v_u_5:GetServerTimeNow()
+                if v356 then
+                    v366 = v_u_235.Wait or 5
+                else
+                    v366 = v_u_235.ReadyWait or 3
+                end
+                v367 = (v356 and v_u_235.ReadyAt or (v_u_235.LastChange or 0)) + v366 - v365
+                if v_u_235.Processing or (v367 > 0 or not (v318.Offer and v319.Offer)) then
+                    v368 = false
+                else
+                    v368 = (not v356 or v318.Accepted) and not v356 and true or false
+                    if v368 then
+                        v368 = not v318.Ready
+                    end
+                end
+                v_u_232.BackgroundColor3 = v368 and v_u_317 or Color3.fromRGB(110, 110, 110)
+                v369 = v_u_232:FindFirstChild("Txt")
+                if v369 then
+                    v369.Text = v356 and "ACCEPT" or "READY"
+                end
+                v370 = v_u_228:FindFirstChild("Timer")
+                if v370 then
+                    if v_u_235.Processing then
+                        v371 = (v_u_235.ProcessEnds or v365) - v365
+                        if v371 > 0 then
+                            v372 = v371 * 10
+                            v373 = "\226\143\176Rolling in " .. math.floor(v372) / 10 .. "s" or "Starting..."
+                        else
+                            v373 = "Starting..."
+                        end
+                        v370.Text = v373
+                        return
+                    end
+                    if v367 > 0 and (v318.Offer and v319.Offer) then
+                        v374 = v367 * 10
+                        v370.Text = "\226\143\176" .. math.floor(v374) / 10 .. "s Left"
+                        return
+                    end
+                    v370.Text = ""
+                end
+                return
+            end
+        else
+            v_u_238 = v_u_255(v_u_227.ScrollingFrame, v_u_238, v318.Offer, "+ TAP TO ADD A BRAINROT")
+            v375 = v_u_238
+            v376 = "Key"
+            v377 = v318.Offer
+            if v377 then
+                v378 = v377.Id
+                v379 = v377.Mutation
+                v380 = tostring(v379)
+                v381 = v377.Traits
+                v382 = v378 .. "|" .. v380 .. "|" .. tostring(v381) or "none"
+            else
+                v382 = "none"
+            end
+            v375:SetAttribute(v376, v382)
+            if not v_u_239 then
+                v343 = v_u_255
+                v344 = v_u_228.ScrollingFrame
+                v345 = v_u_239
+                v346 = v319.Offer
+                v347 = v319.Name
+                v_u_239 = v343(v344, v345, v346, "Waiting for " .. tostring(v347) .. "...")
+                v348 = v_u_239
+                v349 = "Key"
+                v350 = v319.Offer
+                if v350 then
+                    v351 = v350.Id
+                    v352 = v350.Mutation
+                    v353 = tostring(v352)
+                    v354 = v350.Traits
+                    v355 = v351 .. "|" .. v353 .. "|" .. tostring(v354) or "none"
+                else
+                    v355 = "none"
+                end
+                v348:SetAttribute(v349, v355)
+                v356 = v318.Ready
+                if v356 then
+                    v356 = v319.Ready
+                end
+                v357 = {
+                    { v_u_227, v318 },
+                    { v_u_228, v319 }
+                }
+                for v405, v406 in ipairs(v357) do
+                    v358 = v406[1]
+                    v359 = v406[2]
+                    v360 = v358:FindFirstChild("Ready")
+                    if not v360 then
+                        continue
+                    end
+                    v361 = v359.Ready or (v359.Accepted or false)
+                    v362 = v359.Accepted and 2 or (v359.Ready and 1 or 0)
+                    if v361 and v360:GetAttribute("Stage") ~= v362 then
+                        v360:SetAttribute("Stage", v362)
+                        v360.Visible = true
+                        v360.BackgroundTransparency = v359.Accepted and 0.55 or 0.75
+                        v363 = v360:FindFirstChildOfClass("UIScale") or Instance.new("UIScale", v360)
+                        v363.Scale = 1.25
+                        v_u_3:Create(v363, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+                            ["Scale"] = 1
+                        }):Play()
+                    elseif not v361 then
+                        v360:SetAttribute("Stage", 0)
+                        v360.Visible = false
+                    end
+                    v364 = v360:FindFirstChild("Label")
+                    if not v364 then
+                        continue
+                    end
+                    v364.Text = v359.Accepted and "Confirmed!" or "Ready!"
+                end
+                v365 = v_u_5:GetServerTimeNow()
+                if v356 then
+                    v366 = v_u_235.Wait or 5
+                else
+                    v366 = v_u_235.ReadyWait or 3
+                end
+                v367 = (v356 and v_u_235.ReadyAt or (v_u_235.LastChange or 0)) + v366 - v365
+                if v_u_235.Processing or (v367 > 0 or not (v318.Offer and v319.Offer)) then
+                    v368 = false
+                else
+                    v368 = (not v356 or v318.Accepted) and not v356 and true or false
+                    if v368 then
+                        v368 = not v318.Ready
+                    end
+                end
+                v_u_232.BackgroundColor3 = v368 and v_u_317 or Color3.fromRGB(110, 110, 110)
+                v369 = v_u_232:FindFirstChild("Txt")
+                if v369 then
+                    v369.Text = v356 and "ACCEPT" or "READY"
+                end
+                v370 = v_u_228:FindFirstChild("Timer")
+                if v370 then
+                    if v_u_235.Processing then
+                        v371 = (v_u_235.ProcessEnds or v365) - v365
+                        if v371 > 0 then
+                            v372 = v371 * 10
+                            v373 = "\226\143\176Rolling in " .. math.floor(v372) / 10 .. "s" or "Starting..."
+                        else
+                            v373 = "Starting..."
+                        end
+                        v370.Text = v373
+                        return
+                    end
+                    if v367 > 0 and (v318.Offer and v319.Offer) then
+                        v374 = v367 * 10
+                        v370.Text = "\226\143\176" .. math.floor(v374) / 10 .. "s Left"
+                        return
+                    end
+                    v370.Text = ""
+                end
+                return
+            end
+        end
+    else
+        v_u_238 = v_u_255(v_u_227.ScrollingFrame, v_u_238, v318.Offer, "+ TAP TO ADD A BRAINROT")
+        v375 = v_u_238
+        v376 = "Key"
+        v377 = v318.Offer
+        if v377 then
+            v378 = v377.Id
+            v379 = v377.Mutation
+            v380 = tostring(v379)
+            v381 = v377.Traits
+            v382 = v378 .. "|" .. v380 .. "|" .. tostring(v381) or "none"
+        else
+            v382 = "none"
+        end
+        v375:SetAttribute(v376, v382)
+        if not v_u_239 then
+            v343 = v_u_255
+            v344 = v_u_228.ScrollingFrame
+            v345 = v_u_239
+            v346 = v319.Offer
+            v347 = v319.Name
+            v_u_239 = v343(v344, v345, v346, "Waiting for " .. tostring(v347) .. "...")
+            v348 = v_u_239
+            v349 = "Key"
+            v350 = v319.Offer
+            if v350 then
+                v351 = v350.Id
+                v352 = v350.Mutation
+                v353 = tostring(v352)
+                v354 = v350.Traits
+                v355 = v351 .. "|" .. v353 .. "|" .. tostring(v354) or "none"
+            else
+                v355 = "none"
+            end
+            v348:SetAttribute(v349, v355)
+            v356 = v318.Ready
+            if v356 then
+                v356 = v319.Ready
+            end
+            v357 = {
+                { v_u_227, v318 },
+                { v_u_228, v319 }
+            }
+            for v405, v406 in ipairs(v357) do
+                v358 = v406[1]
+                v359 = v406[2]
+                v360 = v358:FindFirstChild("Ready")
+                if not v360 then
+                    continue
+                end
+                v361 = v359.Ready or (v359.Accepted or false)
+                v362 = v359.Accepted and 2 or (v359.Ready and 1 or 0)
+                if v361 and v360:GetAttribute("Stage") ~= v362 then
+                    v360:SetAttribute("Stage", v362)
+                    v360.Visible = true
+                    v360.BackgroundTransparency = v359.Accepted and 0.55 or 0.75
+                    v363 = v360:FindFirstChildOfClass("UIScale") or Instance.new("UIScale", v360)
+                    v363.Scale = 1.25
+                    v_u_3:Create(v363, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+                        ["Scale"] = 1
+                    }):Play()
+                elseif not v361 then
+                    v360:SetAttribute("Stage", 0)
+                    v360.Visible = false
+                end
+                v364 = v360:FindFirstChild("Label")
+                if not v364 then
+                    continue
+                end
+                v364.Text = v359.Accepted and "Confirmed!" or "Ready!"
+            end
+            v365 = v_u_5:GetServerTimeNow()
+            if v356 then
+                v366 = v_u_235.Wait or 5
+            else
+                v366 = v_u_235.ReadyWait or 3
+            end
+            v367 = (v356 and v_u_235.ReadyAt or (v_u_235.LastChange or 0)) + v366 - v365
+            if v_u_235.Processing or (v367 > 0 or not (v318.Offer and v319.Offer)) then
+                v368 = false
+            else
+                v368 = (not v356 or v318.Accepted) and not v356 and true or false
+                if v368 then
+                    v368 = not v318.Ready
+                end
+            end
+            v_u_232.BackgroundColor3 = v368 and v_u_317 or Color3.fromRGB(110, 110, 110)
+            v369 = v_u_232:FindFirstChild("Txt")
+            if v369 then
+                v369.Text = v356 and "ACCEPT" or "READY"
+            end
+            v370 = v_u_228:FindFirstChild("Timer")
+            if v370 then
+                if v_u_235.Processing then
+                    v371 = (v_u_235.ProcessEnds or v365) - v365
+                    if v371 > 0 then
+                        v372 = v371 * 10
+                        v373 = "\226\143\176Rolling in " .. math.floor(v372) / 10 .. "s" or "Starting..."
+                    else
+                        v373 = "Starting..."
+                    end
+                    v370.Text = v373
+                    return
+                end
+                if v367 > 0 and (v318.Offer and v319.Offer) then
+                    v374 = v367 * 10
+                    v370.Text = "\226\143\176" .. math.floor(v374) / 10 .. "s Left"
+                    return
+                end
+                v370.Text = ""
+            end
+            return
+        end
+    end
+    local v396 = v_u_239:GetAttribute("Key")
+    local v397 = v319.Offer
+    local v398
+    if v397 then
+        local v399 = v397.Id
+        local v400 = v397.Mutation
+        local v401 = tostring(v400)
+        local v402 = v397.Traits
+        v398 = v399 .. "|" .. v401 .. "|" .. tostring(v402) or "none"
+    else
+        v398 = "none"
+    end
+    if v396 == v398 then
+        v356 = v318.Ready
+        if v356 then
+            v356 = v319.Ready
+        end
+        v357 = {
+            { v_u_227, v318 },
+            { v_u_228, v319 }
+        }
+        for v405, v406 in ipairs(v357) do
+            v358 = v406[1]
+            v359 = v406[2]
+            v360 = v358:FindFirstChild("Ready")
+            if not v360 then
+                continue
+            end
+            v361 = v359.Ready or (v359.Accepted or false)
+            v362 = v359.Accepted and 2 or (v359.Ready and 1 or 0)
+            if v361 and v360:GetAttribute("Stage") ~= v362 then
+                v360:SetAttribute("Stage", v362)
+                v360.Visible = true
+                v360.BackgroundTransparency = v359.Accepted and 0.55 or 0.75
+                v363 = v360:FindFirstChildOfClass("UIScale") or Instance.new("UIScale", v360)
+                v363.Scale = 1.25
+                v_u_3:Create(v363, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+                    ["Scale"] = 1
+                }):Play()
+            elseif not v361 then
+                v360:SetAttribute("Stage", 0)
+                v360.Visible = false
+            end
+            v364 = v360:FindFirstChild("Label")
+            if not v364 then
+                continue
+            end
+            v364.Text = v359.Accepted and "Confirmed!" or "Ready!"
+        end
+        v365 = v_u_5:GetServerTimeNow()
+        if v356 then
+            v366 = v_u_235.Wait or 5
+        else
+            v366 = v_u_235.ReadyWait or 3
+        end
+        v367 = (v356 and v_u_235.ReadyAt or (v_u_235.LastChange or 0)) + v366 - v365
+        if v_u_235.Processing or (v367 > 0 or not (v318.Offer and v319.Offer)) then
+            v368 = false
+        else
+            v368 = (not v356 or v318.Accepted) and not v356 and true or false
+            if v368 then
+                v368 = not v318.Ready
+            end
+        end
+        v_u_232.BackgroundColor3 = v368 and v_u_317 or Color3.fromRGB(110, 110, 110)
+        v369 = v_u_232:FindFirstChild("Txt")
+        if v369 then
+            v369.Text = v356 and "ACCEPT" or "READY"
+        end
+        v370 = v_u_228:FindFirstChild("Timer")
+        if v370 then
+            if v_u_235.Processing then
+                v371 = (v_u_235.ProcessEnds or v365) - v365
+                if v371 > 0 then
+                    v372 = v371 * 10
+                    v373 = "\226\143\176Rolling in " .. math.floor(v372) / 10 .. "s" or "Starting..."
+                else
+                    v373 = "Starting..."
+                end
+                v370.Text = v373
+                return
+            end
+            if v367 > 0 and (v318.Offer and v319.Offer) then
+                v374 = v367 * 10
+                v370.Text = "\226\143\176" .. math.floor(v374) / 10 .. "s Left"
+                return
+            end
+            v370.Text = ""
+        end
+    else
+        v343 = v_u_255
+        v344 = v_u_228.ScrollingFrame
+        v345 = v_u_239
+        v346 = v319.Offer
+        v347 = v319.Name
+        v_u_239 = v343(v344, v345, v346, "Waiting for " .. tostring(v347) .. "...")
+        v348 = v_u_239
+        v349 = "Key"
+        v350 = v319.Offer
+        if v350 then
+            v351 = v350.Id
+            v352 = v350.Mutation
+            v353 = tostring(v352)
+            v354 = v350.Traits
+            v355 = v351 .. "|" .. v353 .. "|" .. tostring(v354) or "none"
+        else
+            v355 = "none"
+        end
+        v348:SetAttribute(v349, v355)
+        v356 = v318.Ready
+        if v356 then
+            v356 = v319.Ready
+        end
+        v357 = {
+            { v_u_227, v318 },
+            { v_u_228, v319 }
+        }
+        for v405, v406 in ipairs(v357) do
+            v358 = v406[1]
+            v359 = v406[2]
+            v360 = v358:FindFirstChild("Ready")
+            if not v360 then
+                continue
+            end
+            v361 = v359.Ready or (v359.Accepted or false)
+            v362 = v359.Accepted and 2 or (v359.Ready and 1 or 0)
+            if v361 and v360:GetAttribute("Stage") ~= v362 then
+                v360:SetAttribute("Stage", v362)
+                v360.Visible = true
+                v360.BackgroundTransparency = v359.Accepted and 0.55 or 0.75
+                v363 = v360:FindFirstChildOfClass("UIScale") or Instance.new("UIScale", v360)
+                v363.Scale = 1.25
+                v_u_3:Create(v363, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+                    ["Scale"] = 1
+                }):Play()
+            elseif not v361 then
+                v360:SetAttribute("Stage", 0)
+                v360.Visible = false
+            end
+            v364 = v360:FindFirstChild("Label")
+            if not v364 then
+                continue
+            end
+            v364.Text = v359.Accepted and "Confirmed!" or "Ready!"
+        end
+        v365 = v_u_5:GetServerTimeNow()
+        if v356 then
+            v366 = v_u_235.Wait or 5
+        else
+            v366 = v_u_235.ReadyWait or 3
+        end
+        v367 = (v356 and v_u_235.ReadyAt or (v_u_235.LastChange or 0)) + v366 - v365
+        if v_u_235.Processing or (v367 > 0 or not (v318.Offer and v319.Offer)) then
+            v368 = false
+        else
+            v368 = (not v356 or v318.Accepted) and not v356 and true or false
+            if v368 then
+                v368 = not v318.Ready
+            end
+        end
+        v_u_232.BackgroundColor3 = v368 and v_u_317 or Color3.fromRGB(110, 110, 110)
+        v369 = v_u_232:FindFirstChild("Txt")
+        if v369 then
+            v369.Text = v356 and "ACCEPT" or "READY"
+        end
+        v370 = v_u_228:FindFirstChild("Timer")
+        if v370 then
+            if v_u_235.Processing then
+                v371 = (v_u_235.ProcessEnds or v365) - v365
+                if v371 > 0 then
+                    v372 = v371 * 10
+                    v373 = "\226\143\176Rolling in " .. math.floor(v372) / 10 .. "s" or "Starting..."
+                else
+                    v373 = "Starting..."
+                end
+                v370.Text = v373
+                return
+            end
+            if v367 > 0 and (v318.Offer and v319.Offer) then
+                v374 = v367 * 10
+                v370.Text = "\226\143\176" .. math.floor(v374) / 10 .. "s Left"
+                return
+            end
+            v370.Text = ""
+        end
+    end
+end
+task.spawn(function()
+    -- upvalues: (ref) v_u_235, (copy) v_u_225, (copy) v_u_407
+    while true do
+        repeat
+            task.wait(0.1)
+        until v_u_235 and (v_u_235.Phase == "Open" and v_u_225.Visible)
+        local v408 = v_u_407
+        pcall(v408)
+    end
+end)
+v_u_232.Activated:Connect(function()
+    -- upvalues: (ref) v_u_235, (ref) v_u_236, (ref) v_u_237, (copy) v_u_5, (copy) v_u_46, (copy) v_u_34, (copy) v_u_45, (copy) v_u_54, (copy) v_u_38
+    if v_u_235 and (v_u_235.Phase == "Open" and not v_u_235.Processing) then
+        local v409 = v_u_235[v_u_236]
+        local v410 = v_u_235[v_u_237]
+        if v409.Accepted or v409.Ready and not v410.Ready then
+            return
+        else
+            local v411 = v409.Ready
+            if v411 then
+                v411 = v410.Ready
+            end
+            local v412 = v411 and v_u_235.ReadyAt or (v_u_235.LastChange or 0)
+            local v413
+            if v411 then
+                v413 = v_u_235.Wait or 5
+            else
+                v413 = v_u_235.ReadyWait or 3
+            end
+            if v412 + v413 - v_u_5:GetServerTimeNow() > 0 then
+                return
+            elseif v_u_235.A.Offer and v_u_235.B.Offer then
+                local v414, v415 = v_u_54(v_u_38, v_u_235.V)
+                if not v414 then
+                    local v416 = v415 or "Try again!"
+                    local v417 = v_u_46
+                    if v_u_34 then
+                        local v418 = v_u_34
+                        local v419 = v417 or v_u_45
+                        pcall(v418, v416, v419, "Error")
+                    end
+                end
+            else
+                local v420 = v_u_46
+                if v_u_34 then
+                    local v421 = v_u_34
+                    local v422 = v420 or v_u_45
+                    pcall(v421, "Both players must put a brainrot!", v422, "Error")
+                end
+            end
+        end
+    else
+        return
+    end
+end)
+local function v425() -- name: doCancel
+    -- upvalues: (ref) v_u_256, (ref) v_u_235, (copy) v_u_54, (copy) v_u_39, (copy) v_u_226, (copy) v_u_225
+    if v_u_256 then
+        v_u_256.Frame.Visible = false
+    end
+    if v_u_235 and v_u_235.Phase == "Open" then
+        v_u_54(v_u_39)
+    end
+    local v423 = v_u_226
+    local v424 = v_u_225
+    if v423 then
+        if v423:IsOpened() then
+            v423:Close()
+            return
+        end
+    else
+        v424.Visible = false
+    end
+end
+v_u_233.Activated:Connect(v425)
+if v_u_234 then
+    if v_u_30 and v_u_234 then
+        pcall(function()
+            -- upvalues: (copy) v_u_30, (copy) v_u_234
+            v_u_30.new(v_u_234):Animate()
+        end)
+    end
+    v_u_234.Activated:Connect(v425)
+end
+if v_u_226 then
+    function v_u_226.OnClose()
+        -- upvalues: (ref) v_u_235, (copy) v_u_54, (copy) v_u_39
+        if v_u_235 and v_u_235.Phase == "Open" then
+            v_u_54(v_u_39)
+        end
+    end
+end
+local v_u_426 = v_u_7:WaitForChild("ColorDiceGame"):WaitForChild("ColorDiceGame")
+local v_u_427
+if v14 then
+    v_u_427 = v14.new("ColorDiceGame", v_u_426) or nil
+else
+    v_u_427 = nil
+end
+local v_u_428 = v_u_426:FindFirstChild("Header")
+if v_u_428 then
+    v_u_428 = v_u_426.Header:FindFirstChild("Close")
+end
+local v_u_429 = v_u_426:FindFirstChild("Txt2", true)
+local v_u_430 = Color3.new(1, 1, 1)
+local v_u_431 = Color3.fromRGB(85, 85, 100)
+local v_u_432 = Color3.fromRGB(255, 220, 70)
+local function v_u_440(p433, p434, p435) -- name: border
+    local v436 = {
+        ["Thickness"] = p434 or 3,
+        ["Color"] = p435 or Color3.fromRGB(20, 20, 30),
+        ["ApplyStrokeMode"] = Enum.ApplyStrokeMode.Border
+    }
+    local v437 = Instance.new("UIStroke")
+    for v438, v439 in pairs(v436) do
+        v437[v438] = v439
+    end
+    v437.Parent = p433
+    return v437
+end
+local function v_u_452(p441, p442) -- name: label
+    -- upvalues: (copy) v_u_430
+    local v443 = {
+        ["BackgroundTransparency"] = 1,
+        ["FontFace"] = nil,
+        ["TextScaled"] = true,
+        ["RichText"] = true,
+        ["TextColor3"] = nil,
+        ["AnchorPoint"] = nil,
+        ["Text"] = "",
+        ["FontFace"] = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.ExtraBold),
+        ["TextColor3"] = v_u_430,
+        ["AnchorPoint"] = Vector2.new(0.5, 0.5)
+    }
+    local v444 = Instance.new("TextLabel")
+    for v445, v446 in pairs(v443) do
+        v444[v445] = v446
+    end
+    v444.Parent = p441
+    for v447, v448 in pairs(p442) do
+        v444[v447] = v448
+    end
+    local v449 = Instance.new("UIStroke")
+    for v450, v451 in pairs({
+        ["Thickness"] = 2.5
+    }) do
+        v449[v450] = v451
+    end
+    v449.Parent = v444
+    return v444
+end
+local function v_u_480(p453, p454, p455) -- name: makeTile
+    -- upvalues: (copy) v_u_47, (copy) v_u_431, (copy) v_u_440, (copy) v_u_430
+    local v456 = {
+        ["Text"] = "",
+        ["AutoButtonColor"] = false,
+        ["BackgroundColor3"] = nil,
+        ["Size"] = nil,
+        ["SizeConstraint"] = nil,
+        ["BackgroundColor3"] = v_u_47[p454] or v_u_431,
+        ["Size"] = p455,
+        ["SizeConstraint"] = Enum.SizeConstraint.RelativeYY
+    }
+    local v457 = Instance.new("TextButton")
+    for v458, v459 in pairs(v456) do
+        v457[v458] = v459
+    end
+    v457.Parent = p453
+    local v460 = {
+        ["CornerRadius"] = UDim.new(0.18, 0) or UDim.new(0.2, 0)
+    }
+    local v461 = Instance.new("UICorner")
+    for v462, v463 in pairs(v460) do
+        v461[v462] = v463
+    end
+    v461.Parent = v457
+    local v464 = v_u_440(v457, 4, v_u_430)
+    local v465 = {
+        ["Thickness"] = 2,
+        ["Color"] = nil,
+        ["ApplyStrokeMode"] = nil,
+        ["Name"] = "Outer",
+        ["Color"] = Color3.fromRGB(15, 15, 20),
+        ["ApplyStrokeMode"] = Enum.ApplyStrokeMode.Border
+    }
+    local v466 = Instance.new("UIStroke")
+    for v467, v468 in pairs(v465) do
+        v466[v467] = v468
+    end
+    v466.Parent = v457
+    local v469 = {
+        ["Name"] = "Dot",
+        ["BackgroundColor3"] = nil,
+        ["AnchorPoint"] = nil,
+        ["Position"] = nil,
+        ["Size"] = nil,
+        ["BackgroundColor3"] = v_u_430,
+        ["AnchorPoint"] = Vector2.new(0.5, 0.5),
+        ["Position"] = UDim2.fromScale(0.5, 0.5),
+        ["Size"] = UDim2.fromScale(0.24, 0.24)
+    }
+    local v470 = Instance.new("Frame")
+    for v471, v472 in pairs(v469) do
+        v470[v471] = v472
+    end
+    v470.Parent = v457
+    local v473 = {
+        ["CornerRadius"] = UDim.new(1, 0) or UDim.new(0.2, 0)
+    }
+    local v474 = Instance.new("UICorner")
+    for v475, v476 in pairs(v473) do
+        v474[v475] = v476
+    end
+    v474.Parent = v470
+    local v477 = Instance.new("UIScale")
+    for v478, v479 in pairs({
+        ["Scale"] = 1
+    }) do
+        v477[v478] = v479
+    end
+    v477.Parent = v457
+    return {
+        ["B"] = v457,
+        ["Stroke"] = v464,
+        ["Dot"] = v470,
+        ["Scale"] = v477
+    }
+end
+local function v502(p481) -- name: badge
+    -- upvalues: (copy) v_u_426, (copy) v_u_440, (copy) v_u_452, (copy) v_u_480
+    local v482 = {
+        ["AnchorPoint"] = nil,
+        ["Position"] = nil,
+        ["Size"] = nil,
+        ["BackgroundColor3"] = nil,
+        ["BackgroundTransparency"] = 0.1,
+        ["AnchorPoint"] = Vector2.new(0.5, 0.5),
+        ["Position"] = UDim2.fromScale(p481, 0.31),
+        ["Size"] = UDim2.fromScale(0.42, 0.2),
+        ["BackgroundColor3"] = Color3.fromRGB(35, 35, 45)
+    }
+    local v483 = v_u_426
+    local v484 = Instance.new("Frame")
+    for v485, v486 in pairs(v482) do
+        v484[v485] = v486
+    end
+    v484.Parent = v483
+    local v487 = {
+        ["CornerRadius"] = UDim.new(0.25, 0) or UDim.new(0.2, 0)
+    }
+    local v488 = Instance.new("UICorner")
+    for v489, v490 in pairs(v487) do
+        v488[v489] = v490
+    end
+    v488.Parent = v484
+    local v491 = v_u_440(v484, 3)
+    local v492 = {
+        ["BackgroundColor3"] = Color3.fromRGB(60, 60, 75),
+        ["AnchorPoint"] = Vector2.new(0, 0.5),
+        ["Position"] = UDim2.fromScale(0.03, 0.5),
+        ["Size"] = UDim2.fromScale(0.8, 0.8),
+        ["SizeConstraint"] = Enum.SizeConstraint.RelativeYY
+    }
+    local v493 = Instance.new("ImageLabel")
+    for v494, v495 in pairs(v492) do
+        v493[v494] = v495
+    end
+    v493.Parent = v484
+    local v496 = {
+        ["CornerRadius"] = UDim.new(1, 0) or UDim.new(0.2, 0)
+    }
+    local v497 = Instance.new("UICorner")
+    for v498, v499 in pairs(v496) do
+        v497[v498] = v499
+    end
+    v497.Parent = v493
+    local v500 = v_u_452(v484, {
+        ["AnchorPoint"] = Vector2.new(0, 0.5),
+        ["Position"] = UDim2.fromScale(0.25, 0.5),
+        ["Size"] = UDim2.fromScale(0.5, 0.45),
+        ["TextXAlignment"] = Enum.TextXAlignment.Left
+    })
+    local v501 = v_u_480(v484, nil, UDim2.fromScale(0.78, 0.78))
+    v501.B.AnchorPoint = Vector2.new(1, 0.5)
+    v501.B.Position = UDim2.fromScale(0.97, 0.5)
+    v501.B.Active = false
+    return {
+        ["Frame"] = v484,
+        ["Stroke"] = v491,
+        ["Img"] = v493,
+        ["Name"] = v500,
+        ["Sw"] = v501,
+        ["Q"] = v_u_452(v501.B, {
+            ["Position"] = nil,
+            ["Size"] = nil,
+            ["Text"] = "?",
+            ["Position"] = UDim2.fromScale(0.5, 0.5),
+            ["Size"] = UDim2.fromScale(0.75, 0.75)
+        })
+    }
+end
+local v_u_503 = v502(0.26)
+local v_u_504 = v502(0.74)
+v_u_452(v_u_426, {
+    ["Position"] = nil,
+    ["Size"] = nil,
+    ["Text"] = "VS",
+    ["TextColor3"] = nil,
+    ["Position"] = UDim2.fromScale(0.5, 0.31),
+    ["Size"] = UDim2.fromScale(0.08, 0.1),
+    ["TextColor3"] = v_u_432
+})
+local v_u_505 = v_u_452(v_u_426, {
+    ["Position"] = UDim2.fromScale(0.5, 0.485),
+    ["Size"] = UDim2.fromScale(0.9, 0.1)
+})
+local v_u_506 = v_u_452(v_u_426, {
+    ["Position"] = UDim2.fromScale(0.5, 0.575),
+    ["Size"] = UDim2.fromScale(0.8, 0.065)
+})
+local function v518(p507, p508) -- name: row
+    -- upvalues: (copy) v_u_426
+    local v509 = {
+        ["BackgroundTransparency"] = 1,
+        ["AnchorPoint"] = nil,
+        ["Position"] = nil,
+        ["Size"] = nil,
+        ["AnchorPoint"] = Vector2.new(0.5, 0.5),
+        ["Position"] = UDim2.fromScale(0.5, p507),
+        ["Size"] = UDim2.fromScale(0.94, p508)
+    }
+    local v510 = v_u_426
+    local v511 = Instance.new("Frame")
+    for v512, v513 in pairs(v509) do
+        v511[v512] = v513
+    end
+    v511.Parent = v510
+    local v514 = {
+        ["FillDirection"] = Enum.FillDirection.Horizontal,
+        ["HorizontalAlignment"] = Enum.HorizontalAlignment.Center,
+        ["VerticalAlignment"] = Enum.VerticalAlignment.Center,
+        ["Padding"] = UDim.new(0.025, 0),
+        ["SortOrder"] = Enum.SortOrder.LayoutOrder
+    }
+    local v515 = Instance.new("UIListLayout")
+    for v516, v517 in pairs(v514) do
+        v515[v516] = v517
+    end
+    v515.Parent = v511
+    return v511
+end
+local v_u_519 = v518(0.79, 0.27)
+local v_u_520 = v518(0.765, 0.27)
+local v_u_521 = v_u_256
+local v_u_522 = v_u_235
+local v_u_523 = v_u_237
+local v_u_524 = v_u_236
+local v_u_525 = {}
+local v_u_526 = {}
+local function v_u_529(p527, p528) -- name: pop
+    -- upvalues: (copy) v_u_3
+    p527.Scale.Scale = p528 or 1.3
+    v_u_3:Create(p527.Scale, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+        ["Scale"] = 1
+    }):Play()
+end
+for v530, v531 in ipairs(v48) do
+    local v532 = v_u_480(v_u_519, v531, UDim2.fromScale(0.8, 0.8))
+    v532.B.LayoutOrder = v530
+    v532.Dot.Position = UDim2.fromScale(0.5, 0.4)
+    v_u_452(v532.B, {
+        ["Position"] = UDim2.fromScale(0.5, 0.78),
+        ["Size"] = UDim2.fromScale(0.9, 0.24),
+        ["Text"] = string.upper(v531)
+    })
+    v_u_525[v531] = v532
+end
+for v533 = 1, 4 do
+    local v534 = v_u_480(v_u_520, nil, UDim2.fromScale(0.9, 0.9))
+    v534.B.LayoutOrder = v533
+    v534.B.Active = false
+    v534.Tag = v_u_452(v534.B, {
+        ["AnchorPoint"] = Vector2.new(0.5, 0),
+        ["Position"] = UDim2.fromScale(0.5, 1.04),
+        ["Size"] = UDim2.fromScale(1.3, 0.22)
+    })
+    v_u_526[v533] = v534
+end
+local v_u_535 = nil
+local v_u_536 = nil
+local v_u_537 = 0
+local v_u_538 = 0
+local v_u_539 = false
+local v_u_540 = nil
+local v541 = false
+local function v_u_565(p542) -- name: fillBadges
+    -- upvalues: (ref) v_u_524, (ref) v_u_523, (copy) v_u_503, (copy) v_u_504, (copy) v_u_1
+    local v543 = p542[v_u_524]
+    local v544 = p542[v_u_523]
+    v_u_503.Name.Text = "You"
+    local v545 = v_u_504.Name
+    local v546 = v544.Name
+    v545.Text = tostring(v546)
+    if v_u_503.Img:GetAttribute("For") ~= v543.UserId then
+        v_u_503.Img:SetAttribute("For", v543.UserId)
+        local v_u_547 = v_u_503.Img
+        local v_u_548 = v543.UserId
+        if v_u_547 then
+            task.spawn(function()
+                -- upvalues: (ref) v_u_1, (copy) v_u_548, (copy) v_u_547
+                local v549 = v_u_1.GetUserThumbnailAsync
+                local v550 = v_u_1
+                local v551 = v_u_548
+                local v552 = Enum.ThumbnailType.HeadShot
+                local v553 = Enum.ThumbnailSize.Size100x100
+                local v554, v555 = pcall(v549, v550, v551, v552, v553)
+                if v554 and v_u_547.Parent then
+                    v_u_547.Image = v555
+                end
+            end)
+        end
+    end
+    if v_u_504.Img:GetAttribute("For") ~= v544.UserId then
+        v_u_504.Img:SetAttribute("For", v544.UserId)
+        local v_u_556 = v_u_504.Img
+        local v_u_557 = v544.UserId
+        if v_u_556 then
+            task.spawn(function()
+                -- upvalues: (ref) v_u_1, (copy) v_u_557, (copy) v_u_556
+                local v558 = v_u_1.GetUserThumbnailAsync
+                local v559 = v_u_1
+                local v560 = v_u_557
+                local v561 = Enum.ThumbnailType.HeadShot
+                local v562 = Enum.ThumbnailSize.Size100x100
+                local v563, v564 = pcall(v558, v559, v560, v561, v562)
+                if v563 and v_u_556.Parent then
+                    v_u_556.Image = v564
+                end
+            end)
+        end
+    end
+    v_u_503.Stroke.Color = Color3.fromRGB(20, 20, 30)
+    v_u_504.Stroke.Color = Color3.fromRGB(20, 20, 30)
+end
+local function v_u_579() -- name: renderPick
+    -- upvalues: (ref) v_u_522, (copy) v_u_565, (copy) v_u_519, (copy) v_u_520, (copy) v_u_429, (copy) v_u_503, (ref) v_u_535, (ref) v_u_524, (copy) v_u_47, (copy) v_u_431, (copy) v_u_45, (copy) v_u_430, (copy) v_u_504, (ref) v_u_523, (ref) v_u_538, (copy) v_u_505, (copy) v_u_432, (copy) v_u_525
+    if v_u_522 and v_u_522.Phase == "Color" then
+        local v566 = v_u_522.Picked or {}
+        v_u_565(v_u_522)
+        local v567 = v_u_520
+        v_u_519.Visible = true
+        v567.Visible = false
+        if v_u_429 then
+            v_u_429.Text = "Pick your color! Same color = pick again."
+        end
+        local v568 = v_u_503
+        local v569 = v_u_535
+        local v570 = v566[v_u_524]
+        v568.Sw.B.BackgroundColor3 = v569 and v_u_47[v569] or v_u_431
+        v568.Sw.Dot.Visible = v569 ~= nil
+        v568.Q.Text = v569 and "" or (v570 and "\226\156\147" or "?")
+        v568.Q.TextColor3 = v570 and v_u_45 or v_u_430
+        local v571 = v_u_504
+        local v572 = v566[v_u_523]
+        v571.Sw.B.BackgroundColor3 = v_u_431
+        v571.Sw.Dot.Visible = false
+        v571.Q.Text = v572 and "\226\156\147" or "?"
+        v571.Q.TextColor3 = v572 and v_u_45 or v_u_430
+        local v573 = v_u_535 or v566[v_u_524]
+        if os.clock() < v_u_538 then
+            v_u_505.Text = "SAME COLOR! Pick again!"
+            v_u_505.TextColor3 = v_u_432
+        elseif v573 then
+            local v574 = v_u_505
+            local v575 = v_u_522[v_u_523].Name
+            v574.Text = "Waiting for " .. tostring(v575) .. "..."
+            v_u_505.TextColor3 = v_u_430
+        else
+            v_u_505.Text = "PICK YOUR COLOR!"
+            v_u_505.TextColor3 = v_u_430
+        end
+        for v576, v577 in pairs(v_u_525) do
+            local v578 = v_u_535 == v576
+            v577.Stroke.Color = v578 and v_u_432 or v_u_430
+            v577.Stroke.Thickness = v578 and 6 or 4
+            v577.B.BackgroundTransparency = v573 and not v578 and 0.55 or 0
+        end
+    end
+end
+local v_u_580 = v541
+local v_u_581 = v_u_538
+local v_u_582 = v_u_535
+for v_u_583, v_u_584 in pairs(v_u_525) do
+    local v_u_585 = v_u_584.B
+    if v_u_30 and v_u_585 then
+        pcall(function()
+            -- upvalues: (copy) v_u_30, (copy) v_u_585
+            v_u_30.new(v_u_585):Animate()
+        end)
+    end
+    v_u_584.B.Activated:Connect(function()
+        -- upvalues: (ref) v_u_522, (ref) v_u_582, (ref) v_u_539, (ref) v_u_524, (copy) v_u_54, (copy) v_u_40, (copy) v_u_583, (copy) v_u_529, (copy) v_u_584, (copy) v_u_46, (copy) v_u_34, (copy) v_u_45, (copy) v_u_579
+        if v_u_522 and (v_u_522.Phase == "Color" and not (v_u_582 or (v_u_539 or v_u_522.Picked and v_u_522.Picked[v_u_524]))) then
+            v_u_539 = true
+            local v586, v587 = v_u_54(v_u_40, v_u_583)
+            v_u_539 = false
+            if v586 then
+                if v587 ~= "Same" and (v_u_522 and v_u_522.Phase == "Color") then
+                    v_u_582 = v_u_583
+                    v_u_529(v_u_584, 1.2)
+                end
+            else
+                local v588 = v587 or "Try again!"
+                local v589 = v_u_46
+                if v_u_34 then
+                    local v590 = v_u_34
+                    local v591 = v589 or v_u_45
+                    pcall(v590, v588, v591, "Error")
+                end
+            end
+            v_u_579()
+        end
+    end)
+end
+local function v_u_596(p592, p593) -- name: playSound
+    -- upvalues: (copy) v_u_2
+    local v594 = v_u_2:FindFirstChild("RollSounds")
+    if v594 then
+        v594 = v594:FindFirstChild(p592)
+    end
+    if v594 and v594:IsA("Sound") then
+        if p593 then
+            local v595 = v594:Clone()
+            v595.Volume = v594.Volume * p593
+            v595.Parent = game:GetService("SoundService")
+            v595:Play()
+            game:GetService("Debris"):AddItem(v595, 3)
+            return
+        end
+        game:GetService("SoundService"):PlayLocalSound(v594)
+    end
+end
+local function v_u_651(p_u_597) -- name: playRoll
+    -- upvalues: (ref) v_u_540, (ref) v_u_524, (ref) v_u_523, (ref) v_u_521, (copy) v_u_226, (copy) v_u_225, (copy) v_u_426, (copy) v_u_427, (copy) v_u_565, (copy) v_u_503, (copy) v_u_47, (copy) v_u_431, (copy) v_u_45, (copy) v_u_430, (copy) v_u_504, (copy) v_u_519, (copy) v_u_520, (copy) v_u_429, (copy) v_u_505, (copy) v_u_506, (copy) v_u_526, (copy) v_u_2, (copy) v_u_596, (copy) v_u_432, (copy) v_u_529, (copy) v_u_46, (copy) v_u_9
+    if v_u_540 ~= p_u_597.Id then
+        v_u_540 = p_u_597.Id
+        local v_u_598 = p_u_597.Result
+        local v_u_599 = v_u_598["Color" .. v_u_524]
+        local v_u_600 = v_u_598["Color" .. v_u_523]
+        local v601 = p_u_597[v_u_523].Name
+        local v_u_602 = tostring(v601)
+        if v_u_521 then
+            v_u_521.Frame.Visible = false
+        end
+        local v603 = v_u_226
+        local v604 = v_u_225
+        if v603 then
+            if v603:IsOpened() then
+                v603:Close()
+            end
+        else
+            v604.Visible = false
+        end
+        if not v_u_426.Visible then
+            local v605 = v_u_427
+            local v606 = v_u_426
+            if v605 then
+                v605:Open()
+            else
+                v606.Visible = true
+            end
+        end
+        v_u_565(p_u_597)
+        local v607 = v_u_503
+        v607.Sw.B.BackgroundColor3 = v_u_599 and v_u_47[v_u_599] or v_u_431
+        v607.Sw.Dot.Visible = v_u_599 ~= nil
+        v607.Q.Text = v_u_599 and "" or "\226\156\147"
+        v607.Q.TextColor3 = v_u_45 or v_u_430
+        local v608 = v_u_504
+        v608.Sw.B.BackgroundColor3 = v_u_600 and v_u_47[v_u_600] or v_u_431
+        v608.Sw.Dot.Visible = v_u_600 ~= nil
+        v608.Q.Text = v_u_600 and "" or "\226\156\147"
+        v608.Q.TextColor3 = v_u_45 or v_u_430
+        local v609 = v_u_520
+        v_u_519.Visible = false
+        v609.Visible = true
+        if v_u_429 then
+            v_u_429.Text = "Your color = " .. string.upper((tostring(v_u_599))) .. ". Most dice of your color WINS!"
+        end
+        local function v648()
+            -- upvalues: (copy) v_u_598, (ref) v_u_505, (ref) v_u_430, (ref) v_u_506, (ref) v_u_526, (ref) v_u_2, (ref) v_u_596, (ref) v_u_432, (ref) v_u_47, (ref) v_u_431, (ref) v_u_529, (copy) v_u_599, (ref) v_u_45, (copy) v_u_600, (ref) v_u_46, (copy) v_u_602, (ref) v_u_524, (ref) v_u_9, (ref) v_u_503, (ref) v_u_504, (ref) v_u_540, (copy) p_u_597, (ref) v_u_427, (ref) v_u_426
+            local v610 = v_u_598.Rounds or {}
+            for v611, v612 in ipairs(v610) do
+                v_u_505.Text = "ROLLING... (round " .. v611 .. ")"
+                v_u_505.TextColor3 = v_u_430
+                v_u_506.Text = ""
+                v_u_506.TextColor3 = v_u_430
+                local v613 = {}
+                for _, v614 in ipairs(v_u_526) do
+                    v614.Stroke.Color = v_u_430
+                    v614.Stroke.Thickness = 4
+                    v614.Tag.Text = ""
+                end
+                local v615 = os.clock()
+                local v616 = Color3.fromRGB(40, 40, 50)
+                local v617 = 0
+                for _, v618 in ipairs(v_u_526) do
+                    v618.B.BackgroundColor3 = v_u_430
+                    v618.Dot.BackgroundColor3 = v616
+                end
+                local v619 = v_u_2:FindFirstChild("RollSounds")
+                if v619 then
+                    v619 = v619:FindFirstChild("SpinStart")
+                end
+                if v619 and v619:IsA("Sound") then
+                    game:GetService("SoundService"):PlayLocalSound(v619)
+                end
+                while true do
+                    local v620 = os.clock() - v615
+                    if v620 >= 2.6 then
+                        break
+                    end
+                    if v620 < 1.3 then
+                        for _, v621 in ipairs(v_u_526) do
+                            v621.B.Rotation = math.random(-22, 22)
+                            v621.Scale.Scale = 0.9 + math.random() * 0.2
+                        end
+                        if v620 - v617 > 0.09 then
+                            v_u_596("SpinTick", 0.35)
+                        else
+                            v620 = v617
+                        end
+                        task.wait(0.05)
+                    elseif v620 < 2.05 then
+                        local v622 = (v620 - 1.3) / 0.7499999999999998
+                        for _, v623 in ipairs(v_u_526) do
+                            v623.B.Rotation = math.random(-12, 12) * (1 - v622)
+                            v623.Scale.Scale = 1 + v622 * 0.12
+                        end
+                        if v620 - v617 > 0.12 + v622 * 0.2 then
+                            v_u_596("Tick", 0.5)
+                        else
+                            v620 = v617
+                        end
+                        task.wait(0.06 + v622 * 0.08)
+                    else
+                        local v624 = (v620 - 2.05) / 0.5500000000000003
+                        local v625 = v_u_505
+                        local v626 = string.rep
+                        local v627 = v624 * 3
+                        v625.Text = v626(".", math.floor(v627) + 1)
+                        v_u_505.TextColor3 = v_u_432
+                        for _, v628 in ipairs(v_u_526) do
+                            v628.B.Rotation = (math.random() - 0.5) * 6 * v624
+                            local v629 = v628.Scale
+                            local v630 = v620 * 40
+                            v629.Scale = 1.12 + math.sin(v630) * 0.03 * v624
+                        end
+                        task.wait(0.03)
+                        v620 = v617
+                    end
+                    v617 = v620
+                end
+                local v631 = v_u_2:FindFirstChild("RollSounds")
+                if v631 then
+                    v631 = v631:FindFirstChild("SpinEnd")
+                end
+                if v631 and v631:IsA("Sound") then
+                    game:GetService("SoundService"):PlayLocalSound(v631)
+                end
+                v_u_505.Text = "ROLLED!"
+                v_u_505.TextColor3 = v_u_430
+                for v632, v633 in ipairs(v_u_526) do
+                    v613[v632] = true
+                    v633.B.Rotation = 0
+                    v633.Dot.BackgroundColor3 = v_u_430
+                    v633.B.BackgroundColor3 = v_u_47[v612[v632]] or v_u_431
+                    v_u_529(v633, 1.5)
+                end
+                local v634 = 0
+                local v635 = 0
+                for v636, v637 in ipairs(v_u_526) do
+                    v637.B.Rotation = 0
+                    v637.B.BackgroundColor3 = v_u_47[v612[v636]] or v_u_431
+                    if v612[v636] == v_u_599 then
+                        v635 = v635 + 1
+                        v637.Stroke.Color = v_u_45
+                        v637.Stroke.Thickness = 6
+                        v637.Tag.Text = "YOU"
+                        v637.Tag.TextColor3 = v_u_45
+                    else
+                        if v612[v636] ~= v_u_600 then
+                            continue
+                        end
+                        v634 = v634 + 1
+                        v637.Stroke.Color = v_u_46
+                        v637.Stroke.Thickness = 6
+                        v637.Tag.Text = v_u_602
+                        v637.Tag.TextColor3 = v_u_46
+                    end
+                end
+                v_u_506.Text = "You: " .. v635 .. "   -   " .. v_u_602 .. ": " .. v634
+                if v611 < #v610 then
+                    v_u_505.Text = v635 == 0 and v634 == 0 and "Nobody\'s color! Rolling again..." or "TIE! Rolling again..."
+                    v_u_505.TextColor3 = v_u_432
+                end
+                task.wait(v611 < #v610 and 1 or 0.6)
+            end
+            local v638 = v_u_598.Winner == v_u_524
+            local v639 = v_u_598.Prize or {}
+            v_u_505.Text = v638 and "YOU WIN!" or v_u_602 .. " WINS!"
+            v_u_505.TextColor3 = v638 and v_u_45 or v_u_46
+            local v640 = v_u_506
+            local v641 = v638 and "You won " or "You lost "
+            local v642 = v639.Name
+            local v643 = tostring(v642)
+            local v644 = v639.Mutation
+            if v_u_9.MutationRichName then
+                v643 = v_u_9.MutationRichName(v643, v644) or v643
+            end
+            v640.Text = v641 .. v643 .. "!" .. (v_u_598.Test and " (bot test: nothing traded)" or "")
+            local v645 = v638 and v_u_503 or v_u_504
+            v645.Stroke.Color = v_u_432
+            v645.Stroke.Thickness = 5
+            task.wait(1.5)
+            if v_u_540 == p_u_597.Id then
+                local v646 = v_u_427
+                local v647 = v_u_426
+                if v646 then
+                    if v646:IsOpened() then
+                        v646:Close()
+                        return
+                    end
+                else
+                    v647.Visible = false
+                end
+            end
+        end
+        local v649, v650 = pcall(v648)
+        if not v649 then
+            warn("[ColorDice] " .. tostring(v650))
+        end
+    end
+end
+if v_u_428 then
+    if v_u_30 and v_u_428 then
+        pcall(function()
+            -- upvalues: (copy) v_u_30, (copy) v_u_428
+            v_u_30.new(v_u_428):Animate()
+        end)
+    end
+    v_u_428.Activated:Connect(function()
+        -- upvalues: (ref) v_u_522, (copy) v_u_54, (copy) v_u_39, (copy) v_u_427, (copy) v_u_426
+        if v_u_522 and v_u_522.Phase == "Color" then
+            v_u_54(v_u_39)
+        end
+        local v652 = v_u_427
+        local v653 = v_u_426
+        if v652 then
+            if v652:IsOpened() then
+                v652:Close()
+                return
+            end
+        else
+            v653.Visible = false
+        end
+    end)
+end
+local function v_u_681(p654) -- name: onState
+    -- upvalues: (ref) v_u_522, (ref) v_u_521, (copy) v_u_226, (copy) v_u_225, (copy) v_u_427, (copy) v_u_426, (ref) v_u_524, (copy) v_u_6, (ref) v_u_523, (copy) v_u_72, (copy) v_u_71, (ref) v_u_540, (copy) v_u_651, (ref) v_u_536, (ref) v_u_582, (ref) v_u_537, (ref) v_u_581, (copy) v_u_46, (copy) v_u_34, (copy) v_u_45, (copy) v_u_579, (ref) v_u_580, (copy) v_u_5, (copy) v_u_506, (copy) v_u_430, (copy) v_u_505, (copy) v_u_407
+    if type(p654) == "table" then
+        v_u_522 = p654
+        v_u_524 = p654.A and p654.A.UserId == v_u_6.UserId and "A" or "B"
+        v_u_523 = v_u_524 == "A" and "B" or "A"
+        if p654.Phase == "Rolling" and p654.Result then
+            local v655 = v_u_72
+            local v656 = v_u_71
+            if v655 then
+                if v655:IsOpened() then
+                    v655:Close()
+                end
+            else
+                v656.Visible = false
+            end
+            if v_u_540 ~= p654.Id then
+                task.spawn(v_u_651, p654)
+            end
+            return
+        elseif p654.Phase == "Color" then
+            if v_u_521 then
+                v_u_521.Frame.Visible = false
+            end
+            local v657 = v_u_72
+            local v658 = v_u_71
+            if v657 then
+                if v657:IsOpened() then
+                    v657:Close()
+                end
+            else
+                v658.Visible = false
+            end
+            local v659 = v_u_226
+            local v660 = v_u_225
+            if v659 then
+                if v659:IsOpened() then
+                    v659:Close()
+                end
+            else
+                v660.Visible = false
+            end
+            if v_u_536 ~= p654.Id then
+                local v661 = p654.Id
+                local v662 = p654.Same or 0
+                v_u_536 = v661
+                v_u_582 = nil
+                v_u_537 = v662
+                v_u_581 = 0
+            end
+            if (p654.Same or 0) ~= v_u_537 then
+                v_u_537 = p654.Same or 0
+                v_u_582 = nil
+                v_u_581 = os.clock() + 2.5
+                local v663 = v_u_46
+                if v_u_34 then
+                    local v664 = v_u_34
+                    local v665 = v663 or v_u_45
+                    pcall(v664, "You both picked the same color! Pick again.", v665, "Error")
+                end
+            end
+            if not v_u_426.Visible then
+                local v666 = v_u_427
+                local v667 = v_u_426
+                if v666 then
+                    v666:Open()
+                else
+                    v667.Visible = true
+                end
+            end
+            v_u_579()
+            if not v_u_580 then
+                v_u_580 = true
+                task.spawn(function()
+                    -- upvalues: (ref) v_u_522, (ref) v_u_5, (ref) v_u_506, (ref) v_u_46, (ref) v_u_430, (ref) v_u_581, (ref) v_u_505, (ref) v_u_579, (ref) v_u_580
+                    while v_u_522 and v_u_522.Phase == "Color" do
+                        local v668 = (v_u_522.PickEnds or 0) - v_u_5:GetServerTimeNow()
+                        local v669 = math.ceil(v668)
+                        local v670 = math.max(0, v669)
+                        v_u_506.Text = "\226\143\177 " .. v670 .. "s"
+                        v_u_506.TextColor3 = v670 <= 5 and v_u_46 or v_u_430
+                        if v_u_581 <= os.clock() and v_u_505.Text == "SAME COLOR! Pick again!" then
+                            v_u_579()
+                        end
+                        task.wait(0.25)
+                    end
+                    v_u_580 = false
+                end)
+            end
+        else
+            local v671 = v_u_427
+            local v672 = v_u_426
+            if v671 then
+                if v671:IsOpened() then
+                    v671:Close()
+                end
+            else
+                v672.Visible = false
+            end
+            local v673 = v_u_72
+            local v674 = v_u_71
+            if v673 then
+                if v673:IsOpened() then
+                    v673:Close()
+                end
+            else
+                v674.Visible = false
+            end
+            if not v_u_225.Visible then
+                local v675 = v_u_226
+                local v676 = v_u_225
+                if v675 then
+                    v675:Open()
+                else
+                    v676.Visible = true
+                end
+            end
+            v_u_407()
+            return
+        end
+    else
+        v_u_522 = nil
+        if v_u_521 then
+            v_u_521.Frame.Visible = false
+        end
+        local v677 = v_u_226
+        local v678 = v_u_225
+        if v677 then
+            if v677:IsOpened() then
+                v677:Close()
+            end
+        else
+            v678.Visible = false
+        end
+        local v679 = v_u_427
+        local v680 = v_u_426
+        if v679 then
+            if v679:IsOpened() then
+                v679:Close()
+                return
+            end
+        else
+            v680.Visible = false
+        end
+        return
+    end
+end
+v43.OnClientEvent:Connect(v_u_681)
+local function v_u_690() -- name: toggleDiceMenu
+    -- upvalues: (ref) v_u_522, (copy) v_u_427, (copy) v_u_426, (copy) v_u_226, (copy) v_u_225, (copy) v_u_71, (copy) v_u_72, (copy) v_u_88, (copy) v_u_181
+    if v_u_522 and (v_u_522.Phase == "Color" or v_u_522.Phase == "Rolling") then
+        local v682 = v_u_427
+        local v683 = v_u_426
+        if v682 then
+            v682:Open()
+        else
+            v683.Visible = true
+        end
+    elseif v_u_522 and v_u_522.Phase == "Open" then
+        local v684 = v_u_226
+        local v685 = v_u_225
+        if v684 then
+            v684:Open()
+        else
+            v685.Visible = true
+        end
+    else
+        if v_u_71.Visible then
+            local v686 = v_u_72
+            local v687 = v_u_71
+            if not v686 then
+                v687.Visible = false
+                return
+            end
+            if v686:IsOpened() then
+                v686:Close()
+                return
+            end
+        else
+            v_u_88("Players")
+            v_u_181()
+            local v688 = v_u_72
+            local v689 = v_u_71
+            if v688 then
+                v688:Open()
+                return
+            end
+            v689.Visible = true
+        end
+        return
+    end
+end
+task.spawn(function()
+    -- upvalues: (copy) v_u_6, (copy) v_u_30, (copy) v_u_690
+    local v_u_691 = v_u_6:WaitForChild("PlayerGui"):WaitForChild("LeftCenter", 60)
+    if v_u_691 then
+        v_u_691 = v_u_691:WaitForChild("LeftCenter", 30)
+    end
+    if v_u_691 then
+        v_u_691 = v_u_691:WaitForChild("Buttons", 30)
+    end
+    if v_u_691 then
+        v_u_691 = v_u_691:WaitForChild("Dice", 30)
+    end
+    if v_u_691 then
+        if v_u_30 and v_u_691 then
+            local function v692()
+                -- upvalues: (ref) v_u_30, (copy) v_u_691
+                v_u_30.new(v_u_691):Animate()
+            end
+            pcall(v692)
+        end
+        v_u_691.Activated:Connect(v_u_690)
+    end
+end)
+task.spawn(function()
+    -- upvalues: (copy) v_u_5, (copy) v_u_690
+    local v693 = v_u_5:WaitForChild("ColorDiceMachine", 60)
+    if v693 then
+        local v694 = v693:FindFirstChild("DicePrompt", true)
+        if not v694 then
+            v694 = v693:WaitForChild("CollectZone", 30)
+            if v694 then
+                v694 = v694:WaitForChild("DicePrompt", 30)
+            end
+        end
+        if v694 and v694:IsA("ProximityPrompt") then
+            if v694:GetAttribute("DiceHooked") then
+                return
+            end
+            v694:SetAttribute("DiceHooked", true)
+            v694.ActionText = "Duel"
+            v694.ObjectText = "Color Dice"
+            v694.Triggered:Connect(v_u_690)
+        end
+    end
+end)
+if v_u_4:IsStudio() then
+    local v695 = Instance.new("BindableEvent")
+    v695.Name = "ColorDiceTest"
+    v695.Parent = script
+    v695.Event:Connect(function(p696, p697)
+        -- upvalues: (copy) v_u_681, (copy) v_u_315
+        if p696 == "State" then
+            v_u_681(p697)
+        elseif p696 == "Picker" then
+            v_u_315()
+        end
+    end)
+end
